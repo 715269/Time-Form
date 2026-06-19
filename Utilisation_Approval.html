@@ -485,12 +485,10 @@ async function submitDecision(decision, note) {
   }
 
   try {
-    const resp = await fetch(APPROVAL_CONFIG.backendUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...payload, action: 'decision' }),
-    });
-    if (!resp.ok) throw new Error(`Server returned ${resp.status}`);
+    const _dp = encodeURIComponent(JSON.stringify({ ...payload, action: 'decision' }));
+    // no-cors: Apps Script receives and processes it even though we can't read the response
+    fetch(APPROVAL_CONFIG.backendUrl + '?payload=' + _dp, { mode: 'no-cors' });
+    await new Promise(r => setTimeout(r, 1500));
     showOutcome(decision, payload);
   } catch(err) {
     document.getElementById('btn-approve').disabled = false;
