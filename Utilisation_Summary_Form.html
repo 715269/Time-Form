@@ -1,0 +1,2887 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Utilisation Summary — Monthly Submission</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+  :root {
+    /* Reynolds and Reynolds brand palette */
+    --bg: #F8F8F8;            /* Alabaster */
+    --card: #ffffff;
+    --border: #D5D8DC;        /* Data viz neutral */
+    --border-strong: #B1B1B1; /* Silver Chalice */
+    --text: #1A2A3D;          /* Mirage */
+    --muted: #7E7E7E;         /* Gray */
+    --accent: #1A2A3D;        /* Mirage */
+    --accent-blue: #0F5DDD;   /* Denim */
+    --accent-soft: #BFDBF7;   /* Light blue */
+    --accent-soft-bg: #EEF4FD;
+    --header-bg: #1A2A3D;
+    --good: #1F798B;          /* Teal */
+    --warn: #b45309;
+    --bad: #b91c1c;
+    --row-alt: #F8F8F8;
+    --tab-active: #0F5DDD;    /* Denim */
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'IBM Plex Sans', 'Segoe UI', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 0;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  /* ── Reynolds branded page header ── */
+  .page-header {
+    background: var(--header-bg);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    border-bottom: 3px solid var(--accent-blue);
+  }
+  .page-header-title {
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 300;
+    letter-spacing: 0.3px;
+  }
+  .page-header-subtitle {
+    color: var(--accent-soft);
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-top: 1px;
+  }
+  .page-header-brand {
+    font-size: 11px;
+    color: rgba(255,255,255,0.45);
+    font-weight: 400;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+  .page-body { padding: 24px 24px; }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; color: var(--accent); }
+  .subtitle { color: var(--muted); margin: 0 0 20px; font-size: 13px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .card h2 { font-size: 13px; margin: 0 0 12px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.7px; font-weight: 600; border-bottom: 2px solid var(--accent-blue); padding-bottom: 8px; }
+  .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: end; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  input[type="text"], input[type="number"], input[type="month"], select, textarea {
+    font-family: inherit;
+    font-size: 14px;
+    padding: 7px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+    background: white;
+    color: var(--text);
+  }
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+  input[type="number"] { width: 80px; text-align: right; }
+
+  /* Month tab bar */
+  .month-tabs {
+    display: flex;
+    gap: 2px;
+    margin-top: 16px;
+    border-bottom: 2px solid var(--border-strong);
+    overflow-x: auto;
+  }
+  .month-tab {
+    flex: 1;
+    min-width: 60px;
+    background: transparent;
+    border: none;
+    padding: 10px 6px 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: color 0.15s, background 0.15s, border-color 0.15s;
+  }
+  .month-tab:hover:not(.active) {
+    color: var(--accent);
+    background: var(--accent-soft-bg);
+  }
+  .month-tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    background: var(--accent-soft-bg);
+  }
+  .month-tab .tab-status {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: transparent;
+    transition: background 0.15s;
+  }
+  .month-tab[data-status="empty"] .tab-status { background: transparent; }
+  .month-tab[data-status="partial"] .tab-status { background: #f59e0b; }
+  .month-tab[data-status="complete"] .tab-status { background: #16a34a; }
+  .month-tab[data-status="over"] .tab-status,
+  .month-tab[data-status="error"] .tab-status { background: var(--bad); }
+
+  /* Download dropdown */
+  .dropdown-wrap { position: relative; display: inline-block; }
+  .dropdown-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    margin-top: 4px;
+    background: white;
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    min-width: 220px;
+    z-index: 50;
+    overflow: hidden;
+  }
+  .dropdown-menu.show { display: block; }
+  .dropdown-item {
+    display: block;
+    width: 100%;
+    background: white;
+    border: none;
+    text-align: left;
+    padding: 10px 14px;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text);
+    cursor: pointer;
+    border-radius: 0;
+  }
+  .dropdown-item:hover { background: var(--accent-soft-bg); color: var(--accent); }
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .stat {
+    background: var(--accent-soft-bg);
+    border-radius: 6px;
+    padding: 10px 12px;
+  }
+  .stat .label { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 600; }
+  .stat .value { font-size: 20px; font-weight: 600; color: var(--accent); margin-top: 2px; }
+  .stat .value.warn { color: var(--bad); }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  th, td {
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  th {
+    background: var(--accent-soft-bg);
+    color: var(--accent);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: var(--row-alt); }
+  tr.row-error td { background: #fef2f2 !important; }
+  tr.row-error textarea { border-color: var(--bad); box-shadow: 0 0 0 2px rgba(185,28,28,0.1); }
+  .req-star { color: var(--bad); font-weight: 700; cursor: help; }
+  .cat-name { font-weight: 500; }
+  .cat-desc { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; }
+  td.num { width: 100px; text-align: right; }
+  td.notes { width: 45%; }
+  input.readonly-sum {
+    background: var(--row-alt);
+    color: var(--accent);
+    font-weight: 600;
+    cursor: not-allowed;
+  }
+  .add-line-btn {
+    background: white;
+    color: var(--accent);
+    border: 1px dashed var(--accent);
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .add-line-btn:hover { background: var(--accent-soft-bg); }
+  .hint-inline { font-size: 11px; color: var(--muted); margin-left: 8px; }
+  .lineitems-row td.lineitems-cell {
+    padding: 0 10px 10px 24px;
+    background: var(--row-alt) !important;
+    border-bottom: 1px solid var(--border);
+  }
+  .lineitems-row.hidden { display: none; }
+  tr.lineitems-header { cursor: pointer; }
+  tr.lineitems-header:hover td.cat-name { background: var(--accent-soft) !important; }
+  tr.lineitems-header .chevron {
+    display: inline-block;
+    color: var(--accent);
+    font-size: 11px;
+    margin-right: 6px;
+    transition: transform 0.15s ease;
+    transform-origin: center;
+    user-select: none;
+  }
+  tr.lineitems-header.collapsed .chevron { transform: rotate(-90deg); }
+  .line-count {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 2px 8px;
+    background: var(--accent);
+    color: white;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+  }
+  .line-count.collapsed-hint {
+    background: var(--accent-soft-bg);
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .lineitems-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 0;
+  }
+  .lineitems-table th {
+    background: transparent;
+    color: var(--muted);
+    font-size: 10px;
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--border);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .lineitems-table td {
+    padding: 4px 6px;
+    background: transparent !important;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  .lineitems-table:not(:has(tbody tr)) thead { display: none; }
+  .lineitems-table input, .lineitems-table select {
+    width: 100%;
+    padding: 5px 7px;
+    font-size: 13px;
+  }
+  .lineitems-table .li-days { width: 70px; text-align: right; }
+  .li-remove {
+    background: transparent;
+    color: var(--bad);
+    border: 1px solid var(--border-strong);
+    border-radius: 3px;
+    width: 26px;
+    height: 26px;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+  }
+  .li-remove:hover { background: #fee2e2; border-color: var(--bad); }
+  .lineitems-table tr.row-error td { background: #fef2f2 !important; }
+  .lineitems-table tr.row-error input,
+  .lineitems-table tr.row-error select { border-color: var(--bad); }
+  textarea {
+    width: 100%;
+    min-height: 38px;
+    resize: vertical;
+    font-size: 13px;
+  }
+  .actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+  button {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 9px 18px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  button.primary { background: var(--accent-blue); color: white; }
+  button.primary:hover { background: #0a4ab8; }
+  button.secondary { background: white; color: var(--accent); border: 1px solid var(--accent); }
+  button.secondary:hover { background: var(--accent-soft-bg); }
+  button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--border-strong); }
+  button.ghost:hover { background: var(--row-alt); }
+  #summary { display: none; }
+  #summary.show { display: block; }
+  .summary-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .summary-head h2 { margin: 0 0 12px; }
+  .summary-close {
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    color: var(--muted);
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+  }
+  .summary-close:hover { background: var(--row-alt); color: var(--bad); border-color: var(--bad); }
+  .summary-block { margin-bottom: 16px; }
+  .summary-block h3 { font-size: 13px; color: var(--accent); margin: 0 0 6px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .summary-list { margin: 0; padding-left: 18px; }
+  .summary-list li { margin-bottom: 3px; }
+  .summary-text {
+    background: var(--row-alt);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 12px;
+    font-family: ui-monospace, "SF Mono", Consolas, monospace;
+    font-size: 12.5px;
+    white-space: pre-wrap;
+    margin-top: 8px;
+  }
+  .warning-banner {
+    background: #fef3c7;
+    border: 1px solid #fbbf24;
+    color: #78350f;
+    padding: 10px 14px;
+    border-radius: 5px;
+    margin-top: 12px;
+    font-size: 13px;
+    display: none;
+  }
+  .warning-banner.show { display: block; }
+  .warning-banner.ok { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+  .warning-banner.bad { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+  .save-indicator {
+    font-size: 12px;
+    color: var(--muted);
+    align-self: center;
+    margin-left: 4px;
+    font-style: italic;
+    transition: opacity 0.3s;
+  }
+  .save-indicator.flash { color: var(--good); font-style: normal; font-weight: 600; }
+
+  /* Modal for draft chooser */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    max-width: 500px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+  }
+  .modal h3 { margin: 0 0 12px; color: var(--accent); }
+  .draft-list { list-style: none; padding: 0; margin: 0 0 16px; }
+  .draft-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    margin-bottom: 6px;
+    background: var(--row-alt);
+  }
+  .draft-meta { display: flex; flex-direction: column; gap: 2px; }
+  .draft-title { font-weight: 600; color: var(--text); }
+  .draft-sub { font-size: 11px; color: var(--muted); }
+  .draft-actions { display: flex; gap: 6px; }
+
+  /* ── Approval styles ── */
+  .approval-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-left: 12px;
+    vertical-align: middle;
+  }
+  .approval-status.pending  { background: #fef3c7; color: #92400e; }
+  .approval-status.approved { background: #d1fae5; color: #065f46; }
+  .approval-status.rejected { background: #fee2e2; color: #991b1b; }
+  .approval-status .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .approval-status.pending  .dot { background: #d97706; }
+  .approval-status.approved .dot { background: #059669; }
+  .approval-status.rejected .dot { background: #dc2626; }
+  button.approve-btn { background: #059669; color: white; }
+  button.approve-btn:hover { background: #047857; }
+  .rejection-note {
+    font-size: 12px;
+    color: var(--bad);
+    margin-top: 6px;
+    padding: 6px 10px;
+    background: #fef2f2;
+    border-left: 3px solid var(--bad);
+    border-radius: 0 4px 4px 0;
+  }
+  .submit-panel {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .submit-panel label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .submit-panel select { font-size: 14px; padding: 7px 10px; border: 1px solid var(--border-strong); border-radius: 5px; margin-top: 4px; min-width: 220px; }
+  #submit-confirmation {
+    display: none;
+    margin-top: 10px;
+    padding: 10px 14px;
+    background: #d1fae5;
+    border: 1px solid #6ee7b7;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #065f46;
+  }
+  .btn-sm { font-size: 12px; padding: 4px 10px; }
+  .btn-danger { background: white; color: var(--bad); border: 1px solid var(--bad); }
+  .btn-danger:hover { background: #fee2e2; }
+  .empty-drafts { color: var(--muted); text-align: center; padding: 20px; font-style: italic; }
+  @media (max-width: 720px) {
+    .info-grid { grid-template-columns: repeat(2, 1fr); }
+    td.notes { width: auto; }
+    body { padding: 12px; }
+  }
+
+  /* ── Non-SIN collapsible section ── */
+  .sin-section-toggle {
+    display: none; /* shown via JS when non-SIN selected */
+    width: 100%;
+    background: var(--header-bg);
+    color: #fff;
+    border: none;
+    padding: 8px 12px;
+    text-align: left;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 4px;
+    margin: 4px 0 0 0;
+    display: none;
+    align-items: center;
+    gap: 8px;
+  }
+  .sin-section-toggle .toggle-arrow {
+    transition: transform 0.2s;
+    display: inline-block;
+    font-size: 10px;
+  }
+  .sin-section-toggle.collapsed .toggle-arrow { transform: rotate(-90deg); }
+  .sin-only-rows { transition: opacity 0.15s; }
+  .sin-only-rows.hidden { display: none; }
+  tr.ppd-dev-separator td {
+    background: var(--accent-blue) !important;
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 5px 10px;
+  }
+
+</style>
+</head>
+<body>
+<header class="page-header">
+  <div>
+    <div class="page-header-title">Monthly Utilisation Summary</div>
+    <div class="page-header-subtitle">Time &amp; Activity Recording</div>
+  </div>
+  <div class="page-header-brand">Reynolds and Reynolds</div>
+</header>
+<div class="page-body">
+<div class="wrap">
+
+  <div class="card">
+    <h2>Submission</h2>
+    <div class="row">
+      <div class="field">
+        <label for="consultant">Consultant Name</label>
+        <input type="text" id="consultant" placeholder="Your name">
+      </div>
+      <div class="field">
+        <label for="year">Year</label>
+        <input type="number" id="year" value="2026" min="2020" max="2099" style="width: 90px;">
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:12px;">
+      <div class="field">
+        <label for="department">Department</label>
+        <select id="department">
+          <option value="">— Select department —</option>
+          <option value="SIN">SIN</option>
+          <option value="non-SIN">non-SIN</option>
+        </select>
+      </div>
+      <div class="field" id="manager-field">
+        <label for="manager">Reports To (Manager)</label>
+        <select id="manager">
+          <option value="">— Select your manager —</option>
+        </select>
+      </div>
+    </div>
+    <div id="non-sin-notice" style="display:none; margin-top:8px; padding:8px 12px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:5px; font-size:13px; color:#1e40af;">
+      <strong>non-SIN mode:</strong> Only Nexus PPD/DEV and POWER PPD/DEV categories are required. Day balancing is not enforced — log only what is relevant.
+    </div>
+
+    <div class="month-tabs" id="month-tabs" role="tablist" aria-label="Reporting month"></div>
+
+    <div class="info-grid">
+      <div class="stat"><div class="label">Working Days</div><div class="value" id="stat-working">0</div></div>
+      <div class="stat"><div class="label">Potential 2</div><div class="value" id="stat-potential">0</div></div>
+      <div class="stat"><div class="label">Worked Days</div><div class="value" id="stat-worked">0</div></div>
+      <div class="stat"><div class="label">Utilisation</div><div class="value" id="stat-util">0%</div></div>
+    </div>
+
+    <div class="warning-banner" id="balance-warning"></div>
+  </div>
+
+  <div class="card">
+    <h2>Time Categories (Days)</h2>
+    <button type="button" id="sin-rows-toggle" class="sin-section-toggle" style="display:none;">
+      <span class="toggle-arrow">▾</span>
+      <span id="sin-toggle-label">Hide SIN categories</span>
+    </button>
+    <table>
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th style="text-align:right;">Days</th>
+          <th>Notes / Detail</th>
+        </tr>
+      </thead>
+      <tbody id="cat-tbody"></tbody>
+    </table>
+    <p style="font-size:12px; color:var(--muted); margin-top:10px;">
+      Enter fractional days as decimals (e.g. <code>0.5</code> for half a day, <code>0.25</code> for a quarter).
+      You can sum entries inline using <code>+</code> — e.g. <code>0.5+0.5+0.25</code>.
+      Categories marked <span class="req-star">*</span> require notes when any days are entered.
+    </p>
+  </div>
+
+  <div class="actions">
+    <button class="primary" id="btn-summary">Generate Summary</button>
+    <div class="dropdown-wrap">
+      <button class="secondary" id="btn-xlsx">Download .xlsx ▾</button>
+      <div class="dropdown-menu" id="xlsx-menu">
+        <button class="dropdown-item" id="btn-xlsx-current">Current month only</button>
+        <button class="dropdown-item" id="btn-xlsx-all">All months (year-to-date)</button>
+      </div>
+    </div>
+    <button class="ghost" id="btn-copy">Copy Summary Text</button>
+    <button class="ghost" id="btn-save">Save Draft</button>
+    <button class="ghost" id="btn-load">Load Draft…</button>
+    <button class="ghost" id="btn-export">Export Data</button>
+    <button class="ghost" id="btn-import">Import Data</button>
+    <input type="file" id="import-file" accept=".json,application/json" style="display:none">
+    <button class="ghost" id="btn-reset">Reset</button>
+    <span id="save-indicator" class="save-indicator"></span>
+  </div>
+
+  <!-- Approval submission panel -->
+  <div class="card submit-panel" id="approval-panel">
+    <h2>Submit for Approval <span id="approval-status-badge"></span></h2>
+    <p style="font-size:13px; color:var(--muted); margin:0 0 12px;" id="approval-panel-desc">Once your month is complete and validated, submit it to your manager for approval. They'll receive a link to review and approve or reject the submission.</p>
+    <p style="font-size:13px; color:var(--muted); margin:0 0 12px; display:none;" id="manager-submit-desc">You are listed as a manager — your submission will be recorded directly without requiring a separate approval.</p>
+    <div id="rejection-display"></div>
+    <button class="approve-btn" id="btn-submit-approval" style="font-family:inherit;font-size:14px;font-weight:600;padding:9px 18px;border:none;border-radius:5px;cursor:pointer;">Submit for Approval</button>
+    <div id="submit-confirmation"></div>
+  </div>
+
+  <div class="card" id="summary">
+    <div class="summary-head">
+      <h2>Summary</h2>
+      <button type="button" id="btn-summary-close" class="summary-close" title="Hide summary" aria-label="Hide summary">×</button>
+    </div>
+    <div id="summary-body"></div>
+    <div class="summary-text" id="summary-plain"></div>
+  </div>
+</div>
+
+<!-- Draft chooser modal -->
+<div class="modal-overlay" id="draft-modal">
+  <div class="modal">
+    <h3>Saved Drafts</h3>
+    <p style="font-size:13px; color:var(--muted); margin:0 0 12px;">Drafts are stored in this browser only.</p>
+    <ul class="draft-list" id="draft-list"></ul>
+    <div style="display:flex; justify-content:flex-end;">
+      <button class="ghost" id="btn-modal-close">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script>
+// ---------- Configuration ----------
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+// Bank holidays 2026 (from the source Dates sheet — Christmas Day 2025 is included as it falls in the prior fiscal cycle)
+const BANK_HOLIDAYS_2026 = [
+  '2025-12-25', // Christmas Day (carried)
+  '2026-01-01', // New Year's Day
+  '2026-04-03', // Good Friday
+  '2026-04-06', // Easter Monday
+  '2026-05-04', // Early May Bank Holiday
+  '2026-05-25', // Spring Bank Holiday
+  '2026-08-31', // Summer Bank Holiday
+  '2026-12-28', // Boxing Day (observed)
+];
+
+// Categories matching the source template, in order.
+// All categories get a notes textarea; `notesRequired: true` means notes are
+// mandatory whenever days > 0 for that category.
+// `lineItems: true` replaces the simple days+notes UI with a line-item sub-table
+// (Client / Task / Mode / Days) — days field becomes a read-only sum.
+const CATEGORIES = [
+  { key: 'holidays',         label: 'Holidays',                  reducesPotential: true,  hint: 'Optional notes' },
+  { key: 'toil',             label: 'TOIL',                      reducesPotential: true,  hint: 'Optional notes' },
+  { key: 'admin',            label: 'Admin',                     notesRequired: true,     hint: 'What admin tasks? (required)' },
+  { key: 'sickness',         label: 'Sickness',                  excludedFromWorked: true, hint: 'Optional notes' },
+  { key: 'travelling',       label: 'Travelling',                                          hint: 'Optional notes' },
+  { key: 'documentation',    label: 'Documentation',                                       hint: 'Optional notes' },
+  { key: 'selfTraining',     label: 'Self Training',                                       hint: 'Optional notes' },
+  { key: 'onsiteShadowing',  label: 'Onsite Shadowing',                                    hint: 'Optional notes' },
+  { key: 'internalTraining', label: 'Internal Training',                                   hint: 'Optional notes' },
+  { key: 'qaNpdDev',         label: 'QA, NPD or DEV Support',                              hint: 'Optional notes' },
+  { key: 'maintenance',      label: 'Maintenance / Support',                               hint: 'Optional notes' },
+  { key: 'rss',              label: 'RSS Days (Virtual/Onsite)', notesRequired: true,     lineItems: true, hint: 'Add a line per client' },
+  { key: 'nonInvoice',       label: 'Non Invoice Operations',    notesRequired: true,     lineItems: true, hint: 'Add a line per client/task' },
+  { key: 'invoiced',         label: 'Invoiced Operations',       notesRequired: true,     lineItems: true, hint: 'Add a line per client/task' },
+  { key: 'nexus',            label: 'Nexus PPD/DEV',             notesRequired: true,     lineItems: true, noClient: true, taskPlaceholder: 'e.g. Nexus Pods', hint: 'Add a line per activity', ppdDev: true },
+  { key: 'powerPpdDev',      label: 'POWER PPD/DEV',             notesRequired: true,     lineItems: true, noClient: true, taskPlaceholder: 'e.g. POWER module / feature', hint: 'Add a line per activity', ppdDev: true },
+];
+
+const MODE_OPTIONS = ['Onsite', 'Virtual', 'Remote'];
+
+// ---------- Per-month state store ----------
+// Holds independent form data for each of the 12 months. The DOM holds only
+// the currently-active month; switching tabs swaps DOM contents via serialize/deserialize.
+const monthStates = {};
+for (let i = 0; i < 12; i++) {
+  monthStates[i] = { days: {}, notes: {}, lineItems: {}, collapsed: {} };
+}
+let activeMonthIdx = 0; // updated by activateTab
+
+// ---------- Helpers ----------
+function parseEntry(str) {
+  // Accept things like "0.5+0.5+0.25" or "1" or "" — only digits, dots, plus, and whitespace
+  if (str == null) return 0;
+  const s = String(str).trim();
+  if (!s) return 0;
+  if (!/^[\d.+\s]+$/.test(s)) return 0;
+  return s.split('+').reduce((sum, part) => {
+    const n = parseFloat(part.trim());
+    return sum + (isFinite(n) ? n : 0);
+  }, 0);
+}
+function fmt(n) {
+  if (!isFinite(n) || n === 0) return '0';
+  return (Math.round(n * 100) / 100).toString();
+}
+function formatDateUK(iso) {
+  if (!iso) return '(no date)';
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!m) return iso;
+  return `${m[3]}/${m[2]}/${m[1]}`;
+}
+function networkDays(year, monthIdx, holidayDates) {
+  // monthIdx: 0-11. Counts Mon-Fri in the month, excluding bank holidays.
+  const first = new Date(Date.UTC(year, monthIdx, 1));
+  const last = new Date(Date.UTC(year, monthIdx + 1, 0));
+  const holSet = new Set(holidayDates);
+  let count = 0;
+  for (let d = new Date(first); d <= last; d.setUTCDate(d.getUTCDate() + 1)) {
+    const dow = d.getUTCDay(); // 0 Sun ... 6 Sat
+    if (dow === 0 || dow === 6) continue;
+    const iso = d.toISOString().slice(0, 10);
+    if (holSet.has(iso)) continue;
+    count++;
+  }
+  return count;
+}
+
+// ---------- Month tabs ----------
+// Build tab buttons; the active tab's index is the "current month" used everywhere.
+const tabsEl = document.getElementById('month-tabs');
+MONTHS.forEach((m, i) => {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'month-tab';
+  btn.dataset.month = String(i);
+  btn.setAttribute('role', 'tab');
+  btn.innerHTML = `<span class="tab-label">${m}</span><span class="tab-status" aria-hidden="true"></span>`;
+  tabsEl.appendChild(btn);
+});
+
+// Compatibility shim — older code reads/writes monthSelect.value as if it were a <select>
+const monthSelect = {
+  get value() {
+    const active = tabsEl.querySelector('.month-tab.active');
+    return active ? active.dataset.month : '0';
+  },
+  set value(v) {
+    activateTab(parseInt(v, 10));
+  },
+  addEventListener(evt, handler) {
+    // The shim only needs to support 'change' for downstream code
+    if (evt === 'change') tabsEl.addEventListener('tabchange', handler);
+  }
+};
+
+// Default to current real-world month (clamped to 0..11)
+const now = new Date();
+const _initialMonthIdx = now.getMonth();
+
+// Serialize the current DOM form (active tab) into monthStates[activeMonthIdx]
+function serializeFormToState() {
+  if (activeMonthIdx < 0 || activeMonthIdx > 11) return; // sentinel — nothing to save
+  const state = monthStates[activeMonthIdx];
+  state.days = {};
+  state.notes = {};
+  state.lineItems = {};
+  state.collapsed = {};
+  document.querySelectorAll('[data-type="days"]').forEach(inp => {
+    state.days[inp.dataset.key] = inp.value;
+  });
+  document.querySelectorAll('[data-type="notes"]').forEach(t => {
+    state.notes[t.dataset.key] = t.value;
+  });
+  CATEGORIES.filter(c => c.lineItems).forEach(c => {
+    state.lineItems[c.key] = getLineItems(c.key).map(it => ({
+      date: it.date, client: it.client, task: it.task, mode: it.mode,
+      days: it.daysRaw, // store the raw text so '0.5+0.5' is preserved
+    }));
+  });
+  document.querySelectorAll('tr.lineitems-header.collapsed').forEach(h => {
+    state.collapsed[h.dataset.collapseKey] = true;
+  });
+}
+
+// Load monthStates[monthIdx] into the DOM (active tab)
+function deserializeStateToForm(monthIdx) {
+  const state = monthStates[monthIdx] || { days: {}, notes: {}, lineItems: {}, collapsed: {} };
+  document.querySelectorAll('[data-type="days"]').forEach(inp => {
+    const cat = CATEGORIES.find(c => c.key === inp.dataset.key);
+    if (cat && cat.lineItems) {
+      inp.value = ''; // recomputed from line items
+    } else {
+      inp.value = state.days[inp.dataset.key] || '';
+    }
+  });
+  document.querySelectorAll('[data-type="notes"]').forEach(t => {
+    t.value = state.notes[t.dataset.key] || '';
+  });
+  CATEGORIES.filter(c => c.lineItems).forEach(c => {
+    const tbodyEl = document.querySelector(`tr.lineitems-row[data-key="${c.key}"] tbody.lineitems-tbody`);
+    if (tbodyEl) tbodyEl.innerHTML = '';
+    const items = state.lineItems[c.key] || [];
+    items.forEach(it => addLineItem(c.key, {
+      date: it.date || '', client: it.client || '', task: it.task || '',
+      mode: it.mode || '', days: it.days || '',
+    }));
+    recalcLineItemTotal(c.key);
+    setCollapsed(c.key, !!state.collapsed[c.key]);
+  });
+  refreshLineItemDateBounds();
+  // Clear any stale error highlights
+  document.querySelectorAll('.row-error').forEach(el => el.classList.remove('row-error'));
+}
+
+// Switch to a different month tab
+function activateTab(newIdx) {
+  newIdx = Math.max(0, Math.min(11, newIdx));
+  if (newIdx === activeMonthIdx && tabsEl.querySelector('.month-tab.active')) {
+    return; // already there
+  }
+  // Save current form into the outgoing month's state and flush draft immediately
+  if (tabsEl.querySelector('.month-tab.active')) {
+    serializeFormToState();
+    if (typeof saveDraft === 'function') {
+      clearTimeout(_autosaveTimer);
+      saveDraft(false);
+    }
+  }
+  activeMonthIdx = newIdx;
+  // Visual swap
+  tabsEl.querySelectorAll('.month-tab').forEach(btn => {
+    btn.classList.toggle('active', parseInt(btn.dataset.month, 10) === newIdx);
+    btn.setAttribute('aria-selected', parseInt(btn.dataset.month, 10) === newIdx ? 'true' : 'false');
+  });
+  // Load the new month into the DOM
+  deserializeStateToForm(newIdx);
+  recalc();
+  updateAllTabStatuses();
+  // Refresh the save indicator to reflect the new month's draft (if any)
+  refreshSaveIndicatorForActiveMonth();
+  // Hide the summary panel — its content was for the previous month
+  const summaryCard = document.getElementById('summary');
+  if (summaryCard && summaryCard.classList.contains('show')) {
+    summaryCard.classList.remove('show');
+    const sb = document.getElementById('btn-summary');
+    if (sb) sb.textContent = 'Generate Summary';
+  }
+  tabsEl.dispatchEvent(new CustomEvent('tabchange'));
+}
+
+function refreshSaveIndicatorForActiveMonth() {
+  // Look up the saved draft for the currently active month and show its timestamp
+  if (typeof draftKeyFor !== 'function') return;
+  const state = gatherState();
+  const key = draftKeyFor(state);
+  try {
+    const raw = localStorage.getItem(key);
+    const ind = document.getElementById('save-indicator');
+    if (raw) {
+      const d = JSON.parse(raw);
+      if (d.savedAt) setSavedTimestamp(new Date(d.savedAt));
+    }
+    // If no draft for this month, leave the indicator alone — it may contain the
+    // page-load Resume link that we don't want to overwrite.
+  } catch (e) { /* ignore */ }
+}
+
+// Click handler for tabs
+tabsEl.addEventListener('click', (e) => {
+  const btn = e.target.closest('.month-tab');
+  if (!btn) return;
+  activateTab(parseInt(btn.dataset.month, 10));
+});
+
+// Compute a status for each tab: 'empty' | 'partial' | 'complete' | 'over' | 'error'
+function computeTabStatus(monthIdx) {
+  // Use the saved state for non-active months; for the active month, use live DOM
+  const state = (monthIdx === activeMonthIdx) ? readCurrentMonthRaw() : monthStates[monthIdx];
+  if (!state) return 'empty';
+
+  // Check if anything has been entered
+  let hasAny = false;
+  for (const k in state.days) if (parseEntry(state.days[k])) { hasAny = true; break; }
+  if (!hasAny) {
+    for (const k in state.lineItems) {
+      if ((state.lineItems[k] || []).some(it => parseEntry(it.days) || it.client || it.task || it.date)) {
+        hasAny = true; break;
+      }
+    }
+  }
+  if (!hasAny) return 'empty';
+
+  // Total logged vs working days
+  const year = parseInt(document.getElementById('year').value, 10) || 2026;
+  const holidays = year === 2026 ? BANK_HOLIDAYS_2026 : [];
+  const working = networkDays(year, monthIdx, holidays);
+  let total = 0;
+  CATEGORIES.forEach(c => {
+    if (c.lineItems) {
+      total += (state.lineItems[c.key] || []).reduce((s, it) => s + parseEntry(it.days), 0);
+    } else {
+      total += parseEntry(state.days[c.key] || 0);
+    }
+  });
+  const diff = +(working - total).toFixed(2);
+  if (diff < -0.01) return 'over';
+  if (Math.abs(diff) < 0.01) {
+    // Also check required-notes completeness (shallow — line items have client+task+mode+date)
+    for (const c of CATEGORIES.filter(c => c.notesRequired)) {
+      if (c.lineItems) {
+        const items = state.lineItems[c.key] || [];
+        const itemDays = items.reduce((s, it) => s + parseEntry(it.days), 0);
+        if (itemDays > 0) {
+          for (const it of items) {
+            const clientMissing = !c.noClient && !it.client;
+            if (parseEntry(it.days) > 0 && (!it.date || clientMissing || !it.task || !it.mode)) {
+              return 'error';
+            }
+          }
+        }
+      } else {
+        const d = parseEntry(state.days[c.key] || 0);
+        if (d > 0 && !(state.notes[c.key] || '').trim()) return 'error';
+      }
+    }
+    return 'complete';
+  }
+  return 'partial';
+}
+
+// Read the currently active month's form into the same shape as monthStates entries
+function readCurrentMonthRaw() {
+  const out = { days: {}, notes: {}, lineItems: {}, collapsed: {} };
+  document.querySelectorAll('[data-type="days"]').forEach(inp => { out.days[inp.dataset.key] = inp.value; });
+  document.querySelectorAll('[data-type="notes"]').forEach(t => { out.notes[t.dataset.key] = t.value; });
+  CATEGORIES.filter(c => c.lineItems).forEach(c => {
+    out.lineItems[c.key] = getLineItems(c.key).map(it => ({
+      date: it.date, client: it.client, task: it.task, mode: it.mode, days: it.daysRaw,
+    }));
+  });
+  return out;
+}
+
+function updateAllTabStatuses() {
+  tabsEl.querySelectorAll('.month-tab').forEach(btn => {
+    const idx = parseInt(btn.dataset.month, 10);
+    const status = computeTabStatus(idx);
+    btn.dataset.status = status;
+  });
+}
+
+const tbody = document.getElementById('cat-tbody');
+let lineItemCounter = 0; // unique IDs for line item rows
+
+function addLineItem(categoryKey, data) {
+  data = data || { date: '', client: '', task: '', mode: '', days: '' };
+  const container = document.querySelector(`tr.lineitems-row[data-key="${categoryKey}"] tbody.lineitems-tbody`);
+  if (!container) return;
+  const cat = CATEGORIES.find(c => c.key === categoryKey) || {};
+  const { min, max } = currentMonthBounds();
+  const id = `li-${++lineItemCounter}`;
+  const tr = document.createElement('tr');
+  tr.dataset.parentKey = categoryKey;
+  const clientCell = cat.noClient
+    ? `<td><input type="text" class="li-client" value="" placeholder="N/A" disabled tabindex="-1" aria-label="Not applicable"></td>`
+    : `<td><input type="text" class="li-client" placeholder="e.g. UD4001" value="${escapeAttr(data.client)}"></td>`;
+  const taskPlaceholder = cat.taskPlaceholder || 'e.g. Parts Set-up';
+  tr.innerHTML = `
+    <td><input type="date" class="li-date" min="${min}" max="${max}" value="${escapeAttr(data.date)}"></td>
+    ${clientCell}
+    <td><input type="text" class="li-task" placeholder="${escapeAttr(taskPlaceholder)}" value="${escapeAttr(data.task)}"></td>
+    <td>
+      <select class="li-mode">
+        <option value="">Mode…</option>
+        ${MODE_OPTIONS.map(m => `<option value="${m}"${data.mode === m ? ' selected' : ''}>${m}</option>`).join('')}
+      </select>
+    </td>
+    <td><input type="text" class="li-days" inputmode="decimal" placeholder="0" value="${escapeAttr(data.days)}"></td>
+    <td><button type="button" class="li-remove" title="Remove line">×</button></td>
+  `;
+  container.appendChild(tr);
+  recalcLineItemTotal(categoryKey);
+}
+
+function currentMonthBounds() {
+  const year = parseInt(document.getElementById('year').value, 10) || 2026;
+  const monthIdx = parseInt(monthSelect.value, 10);
+  const pad = n => String(n).padStart(2, '0');
+  const min = `${year}-${pad(monthIdx + 1)}-01`;
+  const lastDay = new Date(Date.UTC(year, monthIdx + 1, 0)).getUTCDate();
+  const max = `${year}-${pad(monthIdx + 1)}-${pad(lastDay)}`;
+  return { min, max };
+}
+
+function escapeAttr(s) {
+  return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
+
+function getLineItems(categoryKey) {
+  const rows = document.querySelectorAll(`tr.lineitems-row[data-key="${categoryKey}"] tbody.lineitems-tbody tr`);
+  return Array.from(rows).map(tr => ({
+    date:   tr.querySelector('.li-date').value,
+    client: tr.querySelector('.li-client').value.trim(),
+    task:   tr.querySelector('.li-task').value.trim(),
+    mode:   tr.querySelector('.li-mode').value,
+    days:   parseEntry(tr.querySelector('.li-days').value),
+    daysRaw: tr.querySelector('.li-days').value.trim(),
+  }));
+}
+
+function recalcLineItemTotal(categoryKey) {
+  const items = getLineItems(categoryKey);
+  const total = items.reduce((s, it) => s + it.days, 0);
+  const sumCell = document.querySelector(`input[data-type="days"][data-key="${categoryKey}"]`);
+  if (sumCell) sumCell.value = total ? fmt(total) : '';
+  updateLineCount(categoryKey);
+  recalc();
+}
+
+// Insert PPD/DEV section divider separator row (hidden by default, shown when non-SIN)
+function insertPpdDevSeparatorRow() {
+  const sep = document.createElement('tr');
+  sep.className = 'ppd-dev-separator sin-only-hide';
+  sep.id = 'ppd-dev-sep-row';
+  sep.style.display = 'none';
+  sep.innerHTML = '<td colspan="3">PPD / DEV Categories</td>';
+  tbody.appendChild(sep);
+}
+
+// Track which rows are SIN-only (not PPD/DEV)
+const SIN_ONLY_KEYS = CATEGORIES.filter(c => !c.ppdDev).map(c => c.key);
+
+CATEGORIES.forEach(cat => {
+  // Insert separator before first ppdDev category
+  if (cat.ppdDev && cat.key === 'nexus') {
+    insertPpdDevSeparatorRow();
+  }
+
+  const tr = document.createElement('tr');
+  const reqMark = cat.notesRequired ? ' <span class="req-star" title="Notes/lines required when days are entered">*</span>' : '';
+
+  // Mark non-PPD rows as SIN-only for collapsing
+  if (!cat.ppdDev) {
+    tr.classList.add('sin-only-row');
+    tr.dataset.sinKey = cat.key;
+  }
+
+  if (cat.lineItems) {
+    // Header row — clickable to expand/collapse the line-item sub-table
+    tr.className += (tr.className ? ' ' : '') + 'lineitems-header';
+    tr.dataset.collapseKey = cat.key;
+    tr.innerHTML = `
+      <td class="cat-name">
+        <span class="chevron" aria-hidden="true">▾</span>
+        ${cat.label}${reqMark}
+        <span class="line-count" data-count-for="${cat.key}"></span>
+      </td>
+      <td class="num"><input type="text" data-key="${cat.key}" data-type="days" placeholder="0" readonly class="readonly-sum"></td>
+      <td class="notes">
+        <button type="button" class="add-line-btn" data-add="${cat.key}">+ Add line</button>
+        <span class="hint-inline">${cat.hint}</span>
+      </td>
+    `;
+    tbody.appendChild(tr);
+
+    // Expandable sub-row containing the line-item sub-table
+    const subTr = document.createElement('tr');
+    subTr.className = 'lineitems-row' + (!cat.ppdDev ? ' sin-only-row' : '');
+    subTr.dataset.key = cat.key;
+    subTr.innerHTML = `
+      <td colspan="3" class="lineitems-cell">
+        <table class="lineitems-table">
+          <thead>
+            <tr>
+              <th style="width:140px;">Date</th>
+              <th>Client</th>
+              <th>Task</th>
+              <th style="width:120px;">Mode</th>
+              <th style="width:80px; text-align:right;">Days</th>
+              <th style="width:36px;"></th>
+            </tr>
+          </thead>
+          <tbody class="lineitems-tbody"></tbody>
+        </table>
+      </td>
+    `;
+    tbody.appendChild(subTr);
+  } else {
+    tr.innerHTML = `
+      <td class="cat-name">${cat.label}${reqMark}</td>
+      <td class="num"><input type="text" data-key="${cat.key}" data-type="days" placeholder="0" inputmode="decimal"></td>
+      <td class="notes"><textarea data-key="${cat.key}" data-type="notes" data-required="${cat.notesRequired ? '1' : '0'}" placeholder="${cat.hint || ''}"></textarea></td>
+    `;
+    tbody.appendChild(tr);
+  }
+});
+
+// Wire up "Add line" buttons
+document.addEventListener('click', (e) => {
+  const addBtn = e.target.closest('.add-line-btn');
+  if (addBtn) {
+    const key = addBtn.dataset.add;
+    addLineItem(key);
+    setCollapsed(key, false); // auto-expand when adding
+    e.stopPropagation();      // don't also toggle the header
+    return;
+  }
+  const removeBtn = e.target.closest('.li-remove');
+  if (removeBtn) {
+    const tr = removeBtn.closest('tr');
+    const catKey = tr.dataset.parentKey;
+    tr.remove();
+    recalcLineItemTotal(catKey);
+    updateLineCount(catKey);
+    return;
+  }
+  // Header click toggles collapse — but not when clicking the input or button
+  const header = e.target.closest('tr.lineitems-header');
+  if (header && !e.target.matches('input, button, select, textarea, a')) {
+    const key = header.dataset.collapseKey;
+    const hasLines = document.querySelectorAll(`tr.lineitems-row[data-key="${key}"] tbody.lineitems-tbody tr`).length > 0;
+    if (!hasLines) return; // nothing to collapse
+    setCollapsed(key, !header.classList.contains('collapsed'));
+  }
+});
+
+function setCollapsed(categoryKey, collapsed) {
+  const header = document.querySelector(`tr.lineitems-header[data-collapse-key="${categoryKey}"]`);
+  const subRow = document.querySelector(`tr.lineitems-row[data-key="${categoryKey}"]`);
+  if (!header || !subRow) return;
+  header.classList.toggle('collapsed', collapsed);
+  subRow.classList.toggle('hidden', collapsed);
+  updateLineCount(categoryKey);
+  scheduleAutosave();
+}
+
+function updateLineCount(categoryKey) {
+  const badge = document.querySelector(`.line-count[data-count-for="${categoryKey}"]`);
+  const header = document.querySelector(`tr.lineitems-header[data-collapse-key="${categoryKey}"]`);
+  if (!badge || !header) return;
+  const count = document.querySelectorAll(`tr.lineitems-row[data-key="${categoryKey}"] tbody.lineitems-tbody tr`).length;
+  const chevron = header.querySelector('.chevron');
+  const collapsed = header.classList.contains('collapsed');
+  if (count === 0) {
+    badge.textContent = '';
+    badge.style.display = 'none';
+    if (chevron) chevron.style.visibility = 'hidden';
+    header.style.cursor = 'default';
+  } else {
+    badge.style.display = '';
+    badge.textContent = collapsed ? `${count} line${count > 1 ? 's' : ''} (click to expand)` : `${count} line${count > 1 ? 's' : ''}`;
+    badge.classList.toggle('collapsed-hint', !!collapsed);
+    if (chevron) chevron.style.visibility = 'visible';
+    header.style.cursor = 'pointer';
+  }
+}
+
+// Recalc category total when any line item input changes
+document.addEventListener('input', (e) => {
+  if (e.target.matches && e.target.matches('.li-client, .li-task, .li-days, .li-date')) {
+    const tr = e.target.closest('tr');
+    if (tr && tr.dataset.parentKey) recalcLineItemTotal(tr.dataset.parentKey);
+  }
+});
+document.addEventListener('change', (e) => {
+  if (e.target.matches && e.target.matches('.li-mode, .li-date')) {
+    const tr = e.target.closest('tr');
+    if (tr && tr.dataset.parentKey) recalcLineItemTotal(tr.dataset.parentKey);
+  }
+});
+
+// ---------- Live calculations ----------
+function gatherState() {
+  const year = parseInt(document.getElementById('year').value, 10) || 2026;
+  const monthIdx = parseInt(monthSelect.value, 10);
+  const consultant = document.getElementById('consultant').value.trim();
+
+  const days = {};
+  const notes = {};
+  const lineItems = {}; // key -> array of {client, task, mode, days}
+
+  document.querySelectorAll('[data-type="days"]').forEach(inp => {
+    days[inp.dataset.key] = parseEntry(inp.value);
+  });
+  document.querySelectorAll('[data-type="notes"]').forEach(t => {
+    notes[t.dataset.key] = t.value.trim();
+  });
+
+  // For categories with line items, collect them and override the days total
+  CATEGORIES.filter(c => c.lineItems).forEach(c => {
+    const items = getLineItems(c.key);
+    lineItems[c.key] = items;
+    days[c.key] = items.reduce((s, it) => s + it.days, 0);
+  });
+
+  // Track which line-item sections are collapsed
+  const collapsed = {};
+  document.querySelectorAll('tr.lineitems-header.collapsed').forEach(h => {
+    collapsed[h.dataset.collapseKey] = true;
+  });
+
+  return { year, monthIdx, consultant, days, notes, lineItems, collapsed };
+}
+
+function recalc() {
+  const { year, monthIdx, days } = gatherState();
+  const holidays = year === 2026 ? BANK_HOLIDAYS_2026 : [];
+  const working = networkDays(year, monthIdx, holidays);
+
+  // Potential 1 = working; Potential 2 = working - holidays - TOIL
+  const potential2 = working - (days.holidays || 0) - (days.toil || 0);
+
+  // Worked = sum of all categories EXCEPT holidays/toil (already subtracted from potential)
+  //          AND excluding sickness (matches the template's `-C11` exclusion)
+  let workedSum = 0;
+  CATEGORIES.forEach(c => {
+    if (c.reducesPotential) return;       // skip holidays, TOIL
+    if (c.excludedFromWorked) return;     // skip sickness
+    workedSum += (days[c.key] || 0);
+  });
+
+  const util = potential2 > 0 ? (workedSum / potential2) : 0;
+
+  document.getElementById('stat-working').textContent = fmt(working);
+  document.getElementById('stat-potential').textContent = fmt(potential2);
+  document.getElementById('stat-worked').textContent = fmt(workedSum);
+  const utilEl = document.getElementById('stat-util');
+  utilEl.textContent = (util * 100).toFixed(1) + '%';
+  utilEl.classList.toggle('warn', util > 1.05 || (potential2 > 0 && util < 0.5));
+
+  // Live banner: compare total entries (all categories) against working days for the month
+  const warn = document.getElementById('balance-warning');
+  if (isNonSIN()) {
+    warn.className = 'warning-banner';
+    warn.textContent = '';
+  } else {
+    let totalLogged = 0;
+    CATEGORIES.forEach(c => { totalLogged += (days[c.key] || 0); });
+    const diff = +(working - totalLogged).toFixed(2);
+    if (Math.abs(diff) < 0.01 && working > 0) {
+      warn.textContent = `✓ All ${fmt(working)} working day(s) for ${MONTHS[monthIdx]} accounted for.`;
+      warn.className = 'warning-banner show ok';
+    } else if (diff > 0) {
+      warn.textContent = `${fmt(diff)} day(s) still unaccounted for (${fmt(totalLogged)} logged of ${fmt(working)} working days). All days must be logged before you can submit.`;
+      warn.className = 'warning-banner show';
+    } else if (diff < 0) {
+      warn.textContent = `Over-allocated by ${fmt(-diff)} day(s) — you've logged ${fmt(totalLogged)} but only ${fmt(working)} working day(s) are available.`;
+      warn.className = 'warning-banner show bad';
+    } else {
+      warn.classList.remove('show');
+    }
+  }
+}
+
+document.addEventListener('input', recalc);
+document.addEventListener('change', recalc);
+
+// When the reporting month/year changes, update min/max on all existing date pickers
+// and clear any dates that now fall outside the new month range.
+function refreshLineItemDateBounds() {
+  const { min, max } = currentMonthBounds();
+  document.querySelectorAll('.li-date').forEach(inp => {
+    inp.min = min;
+    inp.max = max;
+    if (inp.value && (inp.value < min || inp.value > max)) {
+      inp.value = ''; // clear date that no longer fits the month
+    }
+  });
+}
+document.getElementById('year').addEventListener('change', refreshLineItemDateBounds);
+document.getElementById('year').addEventListener('input', refreshLineItemDateBounds);
+
+// When consultant name or year changes, reload any drafts that match — so the tab
+// statuses reflect the right context, and saved data for that consultant+year reappears.
+let _consultantYearReloadTimer = null;
+function scheduleConsultantYearReload() {
+  clearTimeout(_consultantYearReloadTimer);
+  _consultantYearReloadTimer = setTimeout(() => {
+    const consultant = document.getElementById('consultant').value.trim();
+    const year = parseInt(document.getElementById('year').value, 10) || 2026;
+    if (!consultant) {
+      updateAllTabStatuses();
+      return;
+    }
+    // Preserve the current active month
+    const activeIdx = activeMonthIdx;
+    // Save current form to memory first (it may not be in any draft yet)
+    serializeFormToState();
+    // Now load drafts that match (this overwrites monthStates)
+    loadAllDraftsForConsultantYear(consultant, year);
+    // Stay on the same tab the user was looking at
+    activateTab(activeIdx);
+  }, 800);
+}
+document.getElementById('consultant').addEventListener('input', scheduleConsultantYearReload);
+document.getElementById('year').addEventListener('change', scheduleConsultantYearReload);
+
+// ---------- Draft persistence (localStorage) ----------
+const DRAFT_PREFIX = 'utilisation_draft_v1::';
+
+function draftKeyFor(state) {
+  // Key by consultant + year + month so multiple in-flight drafts don't collide
+  const c = (state.consultant || 'unnamed').toLowerCase().replace(/\s+/g, '_');
+  return `${DRAFT_PREFIX}${c}::${state.year}::${state.monthIdx}`;
+}
+
+function readForm() {
+  const state = gatherState();
+  return {
+    key: draftKeyFor(state),
+    consultant: state.consultant,
+    year: state.year,
+    monthIdx: state.monthIdx,
+    days: state.days,
+    notes: state.notes,
+    lineItems: state.lineItems,
+    collapsed: state.collapsed,
+    savedAt: new Date().toISOString(),
+  };
+}
+
+function writeFormFromDraft(draft) {
+  // NOTE: with the tab-based UI, the preferred path is
+  // loadAllDraftsForConsultantYear(...) + activateTab(monthIdx). This function is
+  // kept as a single-month restore that targets the active tab only.
+  document.getElementById('consultant').value = draft.consultant || '';
+  document.getElementById('year').value = draft.year;
+  activateTab(draft.monthIdx);
+  document.querySelectorAll('[data-type="days"]').forEach(inp => {
+    // Days for line-item categories will be reset to the sum after we restore lines
+    const cat = CATEGORIES.find(c => c.key === inp.dataset.key);
+    if (cat && cat.lineItems) {
+      inp.value = '';
+    } else {
+      inp.value = (draft.days && draft.days[inp.dataset.key]) || '';
+    }
+  });
+  document.querySelectorAll('[data-type="notes"]').forEach(t => {
+    t.value = (draft.notes && draft.notes[t.dataset.key]) || '';
+  });
+
+  // Restore line items
+  CATEGORIES.filter(c => c.lineItems).forEach(c => {
+    // Clear any existing lines
+    const tbody = document.querySelector(`tr.lineitems-row[data-key="${c.key}"] tbody.lineitems-tbody`);
+    if (tbody) tbody.innerHTML = '';
+    const items = (draft.lineItems && draft.lineItems[c.key]) || [];
+    items.forEach(it => addLineItem(c.key, {
+      date: it.date || '',
+      client: it.client || '',
+      task: it.task || '',
+      mode: it.mode || '',
+      days: it.daysRaw != null ? it.daysRaw : (it.days || ''),
+    }));
+    recalcLineItemTotal(c.key);
+    // Restore collapsed state
+    const wasCollapsed = !!(draft.collapsed && draft.collapsed[c.key]);
+    setCollapsed(c.key, wasCollapsed);
+  });
+
+  recalc();
+}
+
+function flashSaveIndicator(msg) {
+  const el = document.getElementById('save-indicator');
+  el.textContent = msg;
+  el.classList.add('flash');
+  setTimeout(() => el.classList.remove('flash'), 1200);
+}
+
+function setSavedTimestamp(date) {
+  const el = document.getElementById('save-indicator');
+  const t = date.toLocaleString(undefined, { hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short' });
+  el.textContent = `Last saved ${t}`;
+}
+
+function isFormEmpty() {
+  // The consultant name alone is not enough to count as data worth saving — we only
+  // want to save drafts that have actual category entries. Otherwise just typing the
+  // name creates empty drafts for whatever month tab happens to be active.
+  const state = gatherState();
+  for (const k in state.days) if (state.days[k]) return false;
+  for (const k in state.notes) if (state.notes[k]) return false;
+  for (const k in state.lineItems) {
+    if (state.lineItems[k] && state.lineItems[k].some(it => it.client || it.task || it.mode || it.days)) return false;
+  }
+  return true;
+}
+
+function saveDraft(explicit) {
+  if (isFormEmpty()) return; // don't save empty forms
+  const draft = readForm();
+  try {
+    localStorage.setItem(draft.key, JSON.stringify(draft));
+    if (explicit) {
+      flashSaveIndicator('✓ Draft saved');
+      setTimeout(() => setSavedTimestamp(new Date(draft.savedAt)), 1300);
+    } else {
+      setSavedTimestamp(new Date(draft.savedAt));
+    }
+  } catch (e) {
+    flashSaveIndicator('Save failed — storage full?');
+  }
+}
+
+// Debounced autosave on any input/change
+let _autosaveTimer = null;
+function scheduleAutosave() {
+  clearTimeout(_autosaveTimer);
+  _autosaveTimer = setTimeout(() => {
+    saveDraft(false);
+    updateAllTabStatuses();
+  }, 600);
+}
+document.addEventListener('input', scheduleAutosave);
+document.addEventListener('change', scheduleAutosave);
+
+// List all drafts in storage
+function listDrafts() {
+  const drafts = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith(DRAFT_PREFIX)) {
+      try {
+        drafts.push({ key: k, ...JSON.parse(localStorage.getItem(k)) });
+      } catch (e) { /* skip corrupt */ }
+    }
+  }
+  drafts.sort((a, b) => (b.savedAt || '').localeCompare(a.savedAt || ''));
+  return drafts;
+}
+
+function renderDraftList() {
+  const drafts = listDrafts();
+  const list = document.getElementById('draft-list');
+  if (drafts.length === 0) {
+    list.innerHTML = '<li class="empty-drafts">No saved drafts in this browser yet.</li>';
+    return;
+  }
+  list.innerHTML = drafts.map(d => {
+    const consultantName = escapeHtml(d.consultant || '(unnamed)');
+    const monthLabel = `${MONTHS[d.monthIdx]} ${d.year}`;
+    const savedDate = d.savedAt ? new Date(d.savedAt).toLocaleString() : 'unknown';
+    return `
+      <li>
+        <div class="draft-meta">
+          <span class="draft-title">${consultantName} — ${monthLabel}</span>
+          <span class="draft-sub">Saved ${savedDate}</span>
+        </div>
+        <div class="draft-actions">
+          <button class="primary btn-sm" data-action="load" data-key="${escapeHtml(d.key)}">Load</button>
+          <button class="btn-danger btn-sm" data-action="delete" data-key="${escapeHtml(d.key)}">Delete</button>
+        </div>
+      </li>
+    `;
+  }).join('');
+}
+
+document.getElementById('btn-save').addEventListener('click', () => {
+  if (isFormEmpty()) {
+    alert('Nothing to save yet — fill in some details first.');
+    return;
+  }
+  saveDraft(true);
+});
+
+document.getElementById('btn-load').addEventListener('click', () => {
+  renderDraftList();
+  document.getElementById('draft-modal').classList.add('show');
+});
+
+document.getElementById('btn-modal-close').addEventListener('click', () => {
+  document.getElementById('draft-modal').classList.remove('show');
+});
+
+document.getElementById('draft-modal').addEventListener('click', (e) => {
+  if (e.target.id === 'draft-modal') {
+    document.getElementById('draft-modal').classList.remove('show');
+  }
+});
+
+document.getElementById('draft-list').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-action]');
+  if (!btn) return;
+  const key = btn.dataset.key;
+  const action = btn.dataset.action;
+  if (action === 'load') {
+    if (!isFormEmpty() && !confirm('Load this draft? Any unsaved changes in the form will be replaced.')) return;
+    try {
+      const draft = JSON.parse(localStorage.getItem(key));
+      document.getElementById('consultant').value = draft.consultant || '';
+      document.getElementById('year').value = draft.year;
+      // Load ALL months for this consultant+year, then land on the picked month
+      loadAllDraftsForConsultantYear(draft.consultant, draft.year);
+      activateTab(draft.monthIdx);
+      document.getElementById('draft-modal').classList.remove('show');
+      flashSaveIndicator('✓ Drafts loaded');
+      setTimeout(() => setSavedTimestamp(new Date(draft.savedAt)), 1300);
+    } catch (e) {
+      alert('Could not load draft — file appears corrupt.');
+    }
+  } else if (action === 'delete') {
+    if (!confirm('Delete this draft? This cannot be undone.')) return;
+    localStorage.removeItem(key);
+    renderDraftList();
+  }
+});
+
+// Auto-load most recent draft on page open if it matches the default month/consultant context
+// (don't surprise the user — only if no other draft is currently being edited)
+// Load all drafts for the current consultant+year into monthStates, then activate
+// the most-recently-saved month's tab. If no drafts match, leaves monthStates alone.
+function loadAllDraftsForConsultantYear(consultant, year) {
+  const drafts = listDrafts().filter(d => {
+    const matchConsultant = (d.consultant || '').toLowerCase() === (consultant || '').toLowerCase();
+    return matchConsultant && d.year === year;
+  });
+  if (drafts.length === 0) {
+    // Nothing to load — keep any in-progress work intact and just refresh status badges
+    updateAllTabStatuses();
+    return;
+  }
+  // Clear all month states first
+  for (let i = 0; i < 12; i++) {
+    monthStates[i] = { days: {}, notes: {}, lineItems: {}, collapsed: {} };
+  }
+  drafts.forEach(d => {
+    monthStates[d.monthIdx] = {
+      days: {}, notes: d.notes || {}, lineItems: d.lineItems || {}, collapsed: d.collapsed || {},
+    };
+    if (d.days) {
+      Object.entries(d.days).forEach(([k, v]) => {
+        const cat = CATEGORIES.find(c => c.key === k);
+        if (!cat || !cat.lineItems) monthStates[d.monthIdx].days[k] = v;
+      });
+    }
+  });
+  // Pick which tab to land on
+  let targetIdx = _initialMonthIdx;
+  const mostRecent = drafts.slice().sort((a, b) => (b.savedAt || '').localeCompare(a.savedAt || ''))[0];
+  targetIdx = mostRecent.monthIdx;
+  activeMonthIdx = -1;
+  activateTab(targetIdx);
+}
+
+(function tryRestoreOnLoad() {
+  const drafts = listDrafts();
+  if (drafts.length === 0) return;
+  // Group by consultant+year
+  const groups = {};
+  drafts.forEach(d => {
+    const k = `${d.consultant || '(unnamed)'} :: ${d.year}`;
+    if (!groups[k]) groups[k] = { consultant: d.consultant, year: d.year, items: [] };
+    groups[k].items.push(d);
+  });
+  // Pick the group with the most recent draft
+  let bestGroup = null;
+  let bestStamp = '';
+  Object.values(groups).forEach(g => {
+    g.items.forEach(d => {
+      if ((d.savedAt || '') > bestStamp) { bestStamp = d.savedAt || ''; bestGroup = g; }
+    });
+  });
+  if (!bestGroup) return;
+  const consultantName = bestGroup.consultant || '(unnamed)';
+  const indicator = document.getElementById('save-indicator');
+  const monthCount = bestGroup.items.length;
+  indicator.innerHTML = `<a href="#" id="restore-link" style="color:var(--accent); text-decoration:underline;">Resume "${escapeHtml(consultantName)}" — ${monthCount} month${monthCount > 1 ? 's' : ''} (${bestGroup.year})</a>`;
+  document.getElementById('restore-link').addEventListener('click', (e) => {
+    e.preventDefault();
+    document.getElementById('consultant').value = bestGroup.consultant || '';
+    document.getElementById('year').value = bestGroup.year;
+    loadAllDraftsForConsultantYear(bestGroup.consultant, bestGroup.year);
+    flashSaveIndicator(`✓ ${monthCount} draft${monthCount > 1 ? 's' : ''} loaded`);
+  });
+})();
+
+// Initial activation — show the current real-world month with an empty form
+activeMonthIdx = -1;
+activateTab(_initialMonthIdx);
+// Initialize chevron visibility / count badge state for empty sections
+CATEGORIES.filter(c => c.lineItems).forEach(c => updateLineCount(c.key));
+
+// ---------- Summary generation ----------
+function buildSummary() {
+  const state = gatherState();
+  const { year, monthIdx, consultant, days, notes } = state;
+  const holidays = year === 2026 ? BANK_HOLIDAYS_2026 : [];
+  const working = networkDays(year, monthIdx, holidays);
+  const potential2 = working - (days.holidays || 0) - (days.toil || 0);
+  let workedSum = 0;
+  CATEGORIES.forEach(c => {
+    if (c.reducesPotential || c.excludedFromWorked) return;
+    workedSum += (days[c.key] || 0);
+  });
+  const util = potential2 > 0 ? workedSum / potential2 : 0;
+
+  // Structured HTML
+  const summaryBody = document.getElementById('summary-body');
+  const breakdownItems = CATEGORIES.filter(c => (state.days[c.key] || 0) > 0 || state.notes[c.key] || (state.lineItems[c.key] && state.lineItems[c.key].length))
+    .map(c => {
+      if (c.lineItems && state.lineItems[c.key] && state.lineItems[c.key].length) {
+        const sortedItems = state.lineItems[c.key]
+          .filter(it => it.days > 0 || it.client || it.task || it.date)
+          .slice()
+          .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        const subList = sortedItems
+          .map(it => {
+            const clientPart = c.noClient ? '' : `${escapeHtml(it.client || '?')} — `;
+            return `<li style="font-size:13px;">${escapeHtml(formatDateUK(it.date))} — ${clientPart}${escapeHtml(it.task || '?')} (${escapeHtml(it.mode || '?')}) — ${fmt(it.days)} day(s)</li>`;
+          })
+          .join('');
+        return `<li><strong>${c.label}:</strong> ${fmt(state.days[c.key])} day(s)<ul style="margin:4px 0 8px;">${subList}</ul></li>`;
+      }
+      return `<li><strong>${c.label}:</strong> ${fmt(state.days[c.key])} day(s)${state.notes[c.key] ? ' — ' + escapeHtml(state.notes[c.key]) : ''}</li>`;
+    })
+    .join('');
+
+  summaryBody.innerHTML = `
+    <div class="summary-block">
+      <h3>Header</h3>
+      <div><strong>${escapeHtml(consultant) || '(no name)'}</strong> — ${MONTHS[monthIdx]} ${year}</div>
+      <div>Working: ${fmt(working)} · Potential 2: ${fmt(potential2)} · Worked: ${fmt(workedSum)} · Utilisation: ${(util*100).toFixed(1)}%</div>
+    </div>
+    <div class="summary-block">
+      <h3>Breakdown</h3>
+      <ul class="summary-list">${breakdownItems || '<li>(no entries)</li>'}</ul>
+    </div>
+  `;
+
+  // Plain text for copying
+  const lines = [];
+  lines.push(`Utilisation Summary — ${consultant || '(no name)'} — ${MONTHS[monthIdx]} ${year}`);
+  lines.push('');
+  lines.push(`Working Days: ${fmt(working)}`);
+  lines.push(`Potential 2: ${fmt(potential2)}`);
+  lines.push(`Worked Days: ${fmt(workedSum)}`);
+  lines.push(`Utilisation: ${(util*100).toFixed(1)}%`);
+  lines.push('');
+  lines.push('Breakdown:');
+  CATEGORIES.forEach(c => {
+    const d = state.days[c.key] || 0;
+    if (c.lineItems && state.lineItems[c.key] && state.lineItems[c.key].length) {
+      lines.push(`  • ${c.label}: ${fmt(d)} day(s)`);
+      const sortedItems = state.lineItems[c.key].slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      sortedItems.forEach(it => {
+        if (it.days > 0 || it.client || it.task || it.date) {
+          const clientPart = c.noClient ? '' : `${it.client || '?'} — `;
+          lines.push(`      - ${formatDateUK(it.date)} | ${clientPart}${it.task || '?'} (${it.mode || '?'}) — ${fmt(it.days)} day(s)`);
+        }
+      });
+    } else if (d > 0 || state.notes[c.key]) {
+      let line = `  • ${c.label}: ${fmt(d)} day(s)`;
+      if (state.notes[c.key]) line += ` — ${state.notes[c.key]}`;
+      lines.push(line);
+    }
+  });
+  document.getElementById('summary-plain').textContent = lines.join('\n');
+  document.getElementById('summary').classList.add('show');
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// Returns array of missing-note category labels; also toggles visual error state on the rows.
+function validateRequiredNotes() {
+  const { days, notes, lineItems } = gatherState();
+  const missing = [];
+
+  // Standard textarea-based notes
+  document.querySelectorAll('textarea[data-required="1"]').forEach(t => {
+    const key = t.dataset.key;
+    const cat = CATEGORIES.find(c => c.key === key);
+    const d = days[key] || 0;
+    const tr = t.closest('tr');
+    if (d > 0 && !notes[key]) {
+      tr.classList.add('row-error');
+      missing.push(cat.label);
+    } else {
+      tr.classList.remove('row-error');
+    }
+  });
+
+  // Line-item categories: every line with days must also have date, client, task, mode
+  CATEGORIES.filter(c => c.lineItems && c.notesRequired).forEach(c => {
+    const items = lineItems[c.key] || [];
+    const d = days[c.key] || 0;
+    const headerRow = document.querySelector(`input[data-type="days"][data-key="${c.key}"]`).closest('tr');
+    const subRow = document.querySelector(`tr.lineitems-row[data-key="${c.key}"]`);
+    const { min, max } = currentMonthBounds();
+
+    let problem = false;
+    if (d > 0 && items.length === 0) {
+      problem = true;
+      missing.push(`${c.label} (add at least one line)`);
+    }
+    const lineTrs = subRow.querySelectorAll('tbody.lineitems-tbody tr');
+    lineTrs.forEach(lineTr => {
+      const date = lineTr.querySelector('.li-date').value;
+      const client = lineTr.querySelector('.li-client').value.trim();
+      const task = lineTr.querySelector('.li-task').value.trim();
+      const mode = lineTr.querySelector('.li-mode').value;
+      const lineDays = parseEntry(lineTr.querySelector('.li-days').value);
+      const outOfRange = date && (date < min || date > max);
+      const clientRequired = !c.noClient;
+      const incomplete = lineDays > 0 && (!date || (clientRequired && !client) || !task || !mode);
+      const hasError = incomplete || outOfRange;
+      lineTr.classList.toggle('row-error', hasError);
+      if (hasError) problem = true;
+    });
+    if (problem && !missing.some(m => m.startsWith(c.label))) {
+      const fields = c.noClient ? 'date / task / mode' : 'date / client / task / mode';
+      missing.push(`${c.label} (each line needs ${fields}, within the month)`);
+    }
+    headerRow.classList.toggle('row-error', problem);
+    // If there's a problem and the section is collapsed, expand it so the user can see
+    if (problem && headerRow.classList.contains('collapsed')) {
+      setCollapsed(c.key, false);
+    }
+  });
+
+  return missing;
+}
+
+// Check that total days entered equals the working days for the month.
+// Returns { ok: bool, message: string, working, totalLogged, diff }
+function validateDayTotal() {
+  const { year, monthIdx, days } = gatherState();
+  const holidays = year === 2026 ? BANK_HOLIDAYS_2026 : [];
+  const working = networkDays(year, monthIdx, holidays);
+
+  // Total logged = every category (holidays + TOIL + sickness + all worked categories)
+  let totalLogged = 0;
+  CATEGORIES.forEach(c => { totalLogged += (days[c.key] || 0); });
+
+  const diff = +(working - totalLogged).toFixed(2);
+  if (Math.abs(diff) < 0.01) {
+    return { ok: true, working, totalLogged, diff: 0 };
+  }
+  if (diff > 0) {
+    return {
+      ok: false,
+      working, totalLogged, diff,
+      message: `Your entries total ${fmt(totalLogged)} day(s), but ${MONTHS[monthIdx]} ${year} has ${fmt(working)} working day(s).\n\nYou have ${fmt(diff)} day(s) unaccounted for. Every working day must be logged against a category before you can submit.`
+    };
+  }
+  return {
+    ok: false,
+    working, totalLogged, diff,
+    message: `Your entries total ${fmt(totalLogged)} day(s), which is ${fmt(-diff)} day(s) MORE than the ${fmt(working)} working day(s) available in ${MONTHS[monthIdx]} ${year}.\n\nPlease reduce your entries before submitting.`
+  };
+}
+
+// Clear error highlighting as the user types into a required notes box
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (t.matches && t.matches('textarea[data-required="1"]')) {
+    const tr = t.closest('tr');
+    if (t.value.trim()) tr.classList.remove('row-error');
+  }
+});
+
+// Popup on blur when user has just over-allocated days for the month.
+// We track this so the alert only fires once per "transition into over-allocation",
+// not every time they leave a field while already over.
+let _wasOverAllocated = false;
+document.addEventListener('focusout', (e) => {
+  if (!e.target.matches || !e.target.matches('[data-type="days"]')) return;
+  if (isNonSIN()) return; // non-SIN does not enforce day balancing
+  const result = validateDayTotal();
+  const isOver = result.diff < -0.01; // negative diff = over working days
+  if (isOver && !_wasOverAllocated) {
+    _wasOverAllocated = true;
+    setTimeout(() => alert('⚠️ Over-allocation\n\n' + result.message), 50);
+  } else if (!isOver) {
+    _wasOverAllocated = false;
+  }
+});
+
+function runAllValidations(actionLabel) {
+  const missing = validateRequiredNotes();
+  if (missing.length) {
+    alert(`Notes are required for these categories before ${actionLabel}:\n\n• ` + missing.join('\n• '));
+    return false;
+  }
+  const totals = validateDayTotal();
+  if (!totals.ok) {
+    alert(`Cannot ${actionLabel} — day totals don't match.\n\n` + totals.message);
+    return false;
+  }
+  return true;
+}
+
+document.getElementById('btn-summary').addEventListener('click', () => {
+  const card = document.getElementById('summary');
+  const btn = document.getElementById('btn-summary');
+  if (card.classList.contains('show')) {
+    card.classList.remove('show');
+    btn.textContent = 'Generate Summary';
+    return;
+  }
+  if (!runAllValidations('generating summary')) return;
+  buildSummary();
+  btn.textContent = 'Hide Summary';
+});
+
+document.getElementById('btn-summary-close').addEventListener('click', () => {
+  document.getElementById('summary').classList.remove('show');
+  document.getElementById('btn-summary').textContent = 'Generate Summary';
+});
+
+document.getElementById('btn-copy').addEventListener('click', async () => {
+  if (!runAllValidations('copying')) return;
+  buildSummary();
+  const text = document.getElementById('summary-plain').textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+    const btn = document.getElementById('btn-copy');
+    const orig = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = orig, 1500);
+  } catch (e) {
+    alert('Copy failed — please select the text manually.');
+  }
+});
+
+// ---------- Export / Import ----------
+// Export packages all 12 months of state plus consultant/year into a JSON file.
+// Import reads such a JSON and replaces the in-memory state.
+document.getElementById('btn-export').addEventListener('click', () => {
+  // Make sure the active month's DOM is captured into monthStates first
+  serializeFormToState();
+  const consultant = document.getElementById('consultant').value.trim();
+  const year = parseInt(document.getElementById('year').value, 10) || 2026;
+  const bundle = {
+    format: 'utilisation-form-export',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    consultant,
+    year,
+    months: monthStates, // 0..11 keys
+  };
+  // Strip empty months to keep the file compact
+  const compact = { ...bundle, months: {} };
+  for (let i = 0; i < 12; i++) {
+    const m = monthStates[i] || {};
+    const hasContent =
+      Object.values(m.days || {}).some(v => v) ||
+      Object.values(m.notes || {}).some(v => v) ||
+      Object.values(m.lineItems || {}).some(arr => arr && arr.length);
+    if (hasContent) compact.months[i] = m;
+  }
+  if (Object.keys(compact.months).length === 0) {
+    alert('Nothing to export — no months have any entries yet.');
+    return;
+  }
+  const blob = new Blob([JSON.stringify(compact, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Utilisation_${(consultant || 'consultant').replace(/\s+/g, '_')}_${year}_data.json`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  flashSaveIndicator('✓ Data exported');
+});
+
+document.getElementById('btn-import').addEventListener('click', () => {
+  document.getElementById('import-file').click();
+});
+
+document.getElementById('import-file').addEventListener('change', (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (data.format !== 'utilisation-form-export') {
+        alert('That doesn\'t look like a utilisation form export file.');
+        return;
+      }
+      const monthsIncluded = Object.keys(data.months || {})
+        .map(k => parseInt(k, 10))
+        .filter(n => n >= 0 && n <= 11)
+        .sort((a, b) => a - b);
+      const monthList = monthsIncluded.map(i => MONTHS[i]).join(', ');
+      const proceed = confirm(
+        `Import data for ${data.consultant || '(no name)'} ${data.year}?\n\n` +
+        `Includes: ${monthList || '(none)'}\n\n` +
+        `This will replace any current in-progress entries.`
+      );
+      if (!proceed) return;
+
+      // Apply
+      document.getElementById('consultant').value = data.consultant || '';
+      document.getElementById('year').value = data.year || 2026;
+
+      // Reset all month states
+      for (let i = 0; i < 12; i++) {
+        monthStates[i] = { days: {}, notes: {}, lineItems: {}, collapsed: {} };
+      }
+      // Load from import
+      Object.entries(data.months || {}).forEach(([k, v]) => {
+        const idx = parseInt(k, 10);
+        if (idx >= 0 && idx <= 11) {
+          monthStates[idx] = {
+            days: v.days || {},
+            notes: v.notes || {},
+            lineItems: v.lineItems || {},
+            collapsed: v.collapsed || {},
+          };
+        }
+      });
+
+      // Activate the first imported month (or current active if none imported)
+      const targetIdx = monthsIncluded.length ? monthsIncluded[0] : activeMonthIdx;
+      activeMonthIdx = -1;
+      activateTab(targetIdx);
+
+      // Flush drafts to localStorage for each imported month so they persist on reload
+      const consultantName = data.consultant || '';
+      const yr = data.year || 2026;
+      const consultantKey = (consultantName || 'unnamed').toLowerCase().replace(/\s+/g, '_');
+      monthsIncluded.forEach(idx => {
+        const ms = monthStates[idx];
+        const draft = {
+          key: `${DRAFT_PREFIX}${consultantKey}::${yr}::${idx}`,
+          consultant: consultantName,
+          year: yr,
+          monthIdx: idx,
+          days: ms.days || {},
+          notes: ms.notes || {},
+          lineItems: ms.lineItems || {},
+          collapsed: ms.collapsed || {},
+          savedAt: new Date().toISOString(),
+        };
+        try {
+          localStorage.setItem(draft.key, JSON.stringify(draft));
+        } catch (e) { /* ignore quota errors */ }
+      });
+
+      updateAllTabStatuses();
+      flashSaveIndicator(`✓ Imported ${monthsIncluded.length} month${monthsIncluded.length > 1 ? 's' : ''}`);
+    } catch (err) {
+      alert('Could not read that file — it may be corrupt or not a utilisation export.\n\n' + err.message);
+    } finally {
+      // Reset the file input so the same file can be re-imported if needed
+      e.target.value = '';
+    }
+  };
+  reader.readAsText(file);
+});
+
+document.getElementById('btn-reset').addEventListener('click', () => {
+  // Ask: just this month, or wipe all 12?
+  const choice = prompt(
+    'Type "this" to clear just the current month, or "all" to clear all 12 months in memory.\n\n(Saved drafts are not deleted either way.)',
+    'this'
+  );
+  if (!choice) return;
+  const lower = choice.toLowerCase().trim();
+  if (lower !== 'this' && lower !== 'all') {
+    alert('Cancelled — type "this" or "all" to confirm.');
+    return;
+  }
+  if (lower === 'all') {
+    // Wipe all in-memory states
+    for (let i = 0; i < 12; i++) {
+      monthStates[i] = { days: {}, notes: {}, lineItems: {}, collapsed: {} };
+    }
+  } else {
+    // Clear just current month's state
+    monthStates[activeMonthIdx] = { days: {}, notes: {}, lineItems: {}, collapsed: {} };
+  }
+  // Reload the active tab from the (now empty) state
+  deserializeStateToForm(activeMonthIdx);
+  document.getElementById('summary').classList.remove('show');
+  document.getElementById('save-indicator').textContent = '';
+  updateAllTabStatuses();
+  recalc();
+});
+
+// ---------- XLSX generation ----------
+// Build a per-month "monthData" object: { days, notes, lineItems } from either the live
+// active form or from monthStates for non-active months.
+function readMonthData(monthIdx) {
+  if (monthIdx === activeMonthIdx) {
+    // Live state from DOM
+    const days = {};
+    const notes = {};
+    const lineItems = {};
+    document.querySelectorAll('[data-type="days"]').forEach(inp => {
+      days[inp.dataset.key] = parseEntry(inp.value);
+    });
+    document.querySelectorAll('[data-type="notes"]').forEach(t => {
+      notes[t.dataset.key] = t.value.trim();
+    });
+    CATEGORIES.filter(c => c.lineItems).forEach(c => {
+      const items = getLineItems(c.key);
+      lineItems[c.key] = items;
+      days[c.key] = items.reduce((s, it) => s + it.days, 0);
+    });
+    return { days, notes, lineItems };
+  }
+  const s = monthStates[monthIdx] || { days: {}, notes: {}, lineItems: {} };
+  const days = {};
+  const notes = {};
+  const lineItems = {};
+  Object.entries(s.days || {}).forEach(([k, v]) => { days[k] = parseEntry(v); });
+  Object.entries(s.notes || {}).forEach(([k, v]) => { notes[k] = (v || '').trim(); });
+  CATEGORIES.filter(c => c.lineItems).forEach(c => {
+    const items = (s.lineItems[c.key] || []).map(it => ({
+      date: it.date || '', client: it.client || '', task: it.task || '',
+      mode: it.mode || '', days: parseEntry(it.days), daysRaw: it.days,
+    }));
+    lineItems[c.key] = items;
+    days[c.key] = items.reduce((acc, it) => acc + it.days, 0);
+  });
+  return { days, notes, lineItems };
+}
+
+async function generateXlsx({ monthsToInclude, filenameSuffix }) {
+  const consultant = document.getElementById('consultant').value.trim();
+  const year = parseInt(document.getElementById('year').value, 10) || 2026;
+
+  const wb = new ExcelJS.Workbook();
+  wb.creator = 'Utilisation Form';
+  wb.created = new Date();
+
+  // ---- Sheet 1: Summary Running Ttl ----
+  const ws = wb.addWorksheet('Summary Running Ttl');
+  ws.getCell('B1').value = 'Consultant:'; ws.getCell('B1').font = { bold: true };
+  ws.getCell('C1').value = consultant || ''; ws.getCell('C1').font = { bold: true };
+
+  ws.getCell('B3').value = 'Month'; ws.getCell('B3').font = { bold: true };
+  MONTHS.forEach((m, i) => {
+    const cell = ws.getCell(3, 3 + i);
+    cell.value = m; cell.font = { bold: true }; cell.alignment = { horizontal: 'center' };
+  });
+  ws.getCell('O3').value = 'Total'; ws.getCell('O3').font = { bold: true };
+  ws.getCell('O3').alignment = { horizontal: 'center' };
+
+  // Working days row
+  ws.getCell('B5').value = '# Working Days'; ws.getCell('B5').font = { bold: true };
+  for (let i = 0; i < 12; i++) {
+    const dateRef = `Dates!B${3 + i}`;
+    ws.getCell(5, 3 + i).value = { formula: `NETWORKDAYS(${dateRef},EOMONTH(${dateRef},0),Dates!$C$3:$C$10)` };
+  }
+  ws.getCell('O5').value = { formula: 'SUM(C5:N5)' };
+
+  // Potential 1
+  ws.getCell('B6').value = 'Potential 1';
+  for (let i = 0; i < 12; i++) {
+    const colLetter = ws.getColumn(3 + i).letter;
+    ws.getCell(6, 3 + i).value = { formula: `${colLetter}5` };
+  }
+  ws.getCell('O6').value = { formula: 'SUM(C6:N6)' };
+
+  const rowMap = {
+    holidays: 7, toil: 8, admin: 10, sickness: 11, travelling: 12,
+    documentation: 13, selfTraining: 14, onsiteShadowing: 15,
+    internalTraining: 16, qaNpdDev: 17, maintenance: 18,
+    nexus: 19, rss: 20, nonInvoice: 21, invoiced: 22,
+  };
+  const labelMap = {
+    7:'Holidays',8:'TOIL',10:'Admin',11:'Sickness',12:'Travelling',
+    13:'Documentation',14:'Self Training',15:'Onsite Shadowing',
+    16:'Internal Training',17:'QA, NPD or DEV Support',18:'Maintenance / Support',
+    19:'Nexus',20:'RSS Days (Virtual/Onsite)',21:'Non invoice operations',22:'Invoiced operations',
+  };
+  Object.entries(labelMap).forEach(([row, label]) => {
+    const r = parseInt(row, 10);
+    ws.getCell(`B${r}`).value = label;
+    ws.getCell(`O${r}`).value = { formula: `SUM(C${r}:N${r})` };
+  });
+
+  // Populate each month's column
+  monthsToInclude.forEach(monthIdx => {
+    const mdata = readMonthData(monthIdx);
+    const targetCol = 3 + monthIdx;
+    Object.entries(rowMap).forEach(([key, r]) => {
+      const v = mdata.days[key] || 0;
+      if (v !== 0) ws.getCell(r, targetCol).value = v;
+    });
+  });
+
+  // Potential 2
+  ws.getCell('B9').value = 'Potential 2'; ws.getCell('B9').font = { bold: true };
+  for (let i = 0; i < 12; i++) {
+    const colLetter = ws.getColumn(3 + i).letter;
+    ws.getCell(9, 3 + i).value = { formula: `${colLetter}6-SUM(${colLetter}7:${colLetter}8)` };
+  }
+  ws.getCell('O9').value = { formula: 'SUM(C9:N9)' };
+
+  // Worked days
+  ws.getCell('B23').value = 'Number of worked days'; ws.getCell('B23').font = { bold: true };
+  for (let i = 0; i < 12; i++) {
+    const colLetter = ws.getColumn(3 + i).letter;
+    ws.getCell(23, 3 + i).value = { formula: `SUM(${colLetter}10:${colLetter}22)-${colLetter}11` };
+  }
+  ws.getCell('O23').value = { formula: 'SUM(C23:N23)' };
+
+  // Utilisation
+  for (let i = 0; i < 12; i++) {
+    const colLetter = ws.getColumn(3 + i).letter;
+    const cell = ws.getCell(24, 3 + i);
+    cell.value = { formula: `IFERROR(${colLetter}23/${colLetter}9,0)` }; cell.numFmt = '0.0%';
+  }
+  ws.getCell('O24').value = { formula: 'IFERROR(O23/O9,0)' };
+  ws.getCell('O24').numFmt = '0.0%';
+
+  // Notes / Detail — per included month
+  let nr = 27;
+  ws.getCell(`B${nr}`).value = 'Notes & Detail';
+  ws.getCell(`B${nr}`).font = { bold: true, size: 12 };
+  nr++;
+
+  monthsToInclude.forEach(monthIdx => {
+    const mdata = readMonthData(monthIdx);
+    // Skip months with nothing in them
+    const hasContent = Object.values(mdata.notes).some(v => v) ||
+      Object.values(mdata.lineItems).some(arr => arr && arr.length);
+    if (!hasContent) return;
+
+    // Month section header (only show if multiple months are included)
+    if (monthsToInclude.length > 1) {
+      ws.getCell(`B${nr}`).value = `── ${MONTHS[monthIdx]} ${year} ──`;
+      ws.getCell(`B${nr}`).font = { bold: true, size: 12, color: { argb: 'FF1F4D7A' } };
+      nr++;
+    } else {
+      ws.getCell(`B${nr}`).value = 'Month:';
+      ws.getCell(`C${nr}`).value = `${MONTHS[monthIdx]} ${year}`;
+      nr++;
+    }
+
+    CATEGORIES.filter(c => !c.lineItems && mdata.notes[c.key]).forEach(c => {
+      ws.getCell(`B${nr}`).value = c.label + ':';
+      ws.getCell(`B${nr}`).font = { bold: true };
+      ws.getCell(`B${nr}`).alignment = { vertical: 'top' };
+      const noteCell = ws.getCell(`C${nr}`);
+      noteCell.value = mdata.notes[c.key] || '';
+      noteCell.alignment = { wrapText: true, vertical: 'top' };
+      ws.mergeCells(`C${nr}:O${nr}`);
+      ws.getRow(nr).height = Math.max(20, Math.min(120, 16 + (mdata.notes[c.key] || '').length / 8));
+      nr++;
+    });
+
+    CATEGORIES.filter(c => c.lineItems && mdata.lineItems[c.key] && mdata.lineItems[c.key].length).forEach(c => {
+      nr++; // spacer
+      ws.getCell(`B${nr}`).value = `${c.label} — Detail`;
+      ws.getCell(`B${nr}`).font = { bold: true, size: 11 };
+      nr++;
+      const headers = ['Date', 'Client', 'Task', 'Mode', 'Days'];
+      headers.forEach((h, i) => {
+        const cell = ws.getCell(nr, 2 + i);
+        cell.value = h; cell.font = { bold: true };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE8EFF7' } };
+        cell.border = { bottom: { style: 'thin', color: { argb: 'FFB8C0C9' } } };
+      });
+      nr++;
+      const sortedItems = mdata.lineItems[c.key].slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      sortedItems.forEach(it => {
+        const dateCell = ws.getCell(nr, 2);
+        if (it.date) {
+          const [y, m, d] = it.date.split('-').map(Number);
+          dateCell.value = new Date(Date.UTC(y, m - 1, d));
+          dateCell.numFmt = 'dd/mm/yyyy';
+        }
+        ws.getCell(nr, 3).value = it.client || '';
+        ws.getCell(nr, 4).value = it.task || '';
+        ws.getCell(nr, 5).value = it.mode || '';
+        ws.getCell(nr, 6).value = it.days || 0;
+        ws.getCell(nr, 6).numFmt = '0.00';
+        nr++;
+      });
+      ws.getCell(nr, 5).value = 'Total:';
+      ws.getCell(nr, 5).font = { bold: true };
+      ws.getCell(nr, 5).alignment = { horizontal: 'right' };
+      ws.getCell(nr, 6).value = mdata.days[c.key] || 0;
+      ws.getCell(nr, 6).font = { bold: true };
+      ws.getCell(nr, 6).numFmt = '0.00';
+      ws.getCell(nr, 6).border = { top: { style: 'thin', color: { argb: 'FFB8C0C9' } } };
+      nr++;
+    });
+    nr++; // blank between months
+  });
+
+  // Column widths
+  ws.getColumn('A').width = 2;
+  ws.getColumn('B').width = 24;
+  ws.getColumn('C').width = 20;
+  ws.getColumn('D').width = 22;
+  ws.getColumn('E').width = 12;
+  ws.getColumn('F').width = 10;
+  for (let i = 7; i <= 14; i++) ws.getColumn(i).width = 8;
+  ws.getColumn('O').width = 10;
+  [3, 5, 6, 9, 23].forEach(r => { ws.getRow(r).font = { ...ws.getRow(r).font, bold: true }; });
+
+  // ---- Sheet 2: YTD Detail (only useful when multiple months are included) ----
+  // Lists every line item from RSS / Non-invoiced / Invoiced categories across all
+  // included months, with a category column so it's filterable/sortable in Excel.
+  if (monthsToInclude.length > 1) {
+    // Gather all line items across months, tagged by category and month
+    const allRows = [];
+    monthsToInclude.forEach(monthIdx => {
+      const mdata = readMonthData(monthIdx);
+      CATEGORIES.filter(c => c.lineItems).forEach(c => {
+        (mdata.lineItems[c.key] || []).forEach(it => {
+          if (it.days > 0 || it.client || it.task || it.date) {
+            allRows.push({
+              category: c.label,
+              monthIdx,
+              date: it.date || '',
+              client: it.client || '',
+              task: it.task || '',
+              mode: it.mode || '',
+              days: it.days || 0,
+            });
+          }
+        });
+      });
+    });
+
+    if (allRows.length > 0) {
+      const ydt = wb.addWorksheet('YTD Detail');
+      // Sort: category, then date
+      allRows.sort((a, b) => {
+        if (a.category !== b.category) return a.category.localeCompare(b.category);
+        return (a.date || '').localeCompare(b.date || '');
+      });
+      // Headers
+      const headers = ['Category', 'Month', 'Date', 'Client', 'Task', 'Mode', 'Days'];
+      headers.forEach((h, i) => {
+        const cell = ydt.getCell(1, 1 + i);
+        cell.value = h;
+        cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1F4D7A' } };
+        cell.alignment = { horizontal: 'left' };
+      });
+      let r = 2;
+      let prevCategory = null;
+      const categoryTotalRows = {}; // category -> array of data-row numbers, used for subtotal formulas
+
+      allRows.forEach(row => {
+        // Insert a subtotal row when category changes (skipped on the very first row)
+        if (prevCategory !== null && prevCategory !== row.category) {
+          writeCategorySubtotal(ydt, r, prevCategory, categoryTotalRows[prevCategory]);
+          r++;
+        }
+        ydt.getCell(r, 1).value = row.category;
+        ydt.getCell(r, 2).value = MONTHS[row.monthIdx];
+        const dateCell = ydt.getCell(r, 3);
+        if (row.date) {
+          const [y, m, d] = row.date.split('-').map(Number);
+          dateCell.value = new Date(Date.UTC(y, m - 1, d));
+          dateCell.numFmt = 'dd/mm/yyyy';
+        }
+        ydt.getCell(r, 4).value = row.client;
+        ydt.getCell(r, 5).value = row.task;
+        ydt.getCell(r, 6).value = row.mode;
+        ydt.getCell(r, 7).value = row.days;
+        ydt.getCell(r, 7).numFmt = '0.00';
+        if (!categoryTotalRows[row.category]) categoryTotalRows[row.category] = [];
+        categoryTotalRows[row.category].push(r);
+        prevCategory = row.category;
+        r++;
+      });
+      // Final category subtotal
+      if (prevCategory !== null) {
+        writeCategorySubtotal(ydt, r, prevCategory, categoryTotalRows[prevCategory]);
+        r++;
+      }
+      // Grand total
+      r++;
+      ydt.getCell(r, 6).value = 'Grand Total:';
+      ydt.getCell(r, 6).font = { bold: true };
+      ydt.getCell(r, 6).alignment = { horizontal: 'right' };
+      const allDataRows = Object.values(categoryTotalRows).flat();
+      if (allDataRows.length) {
+        ydt.getCell(r, 7).value = { formula: `SUM(${allDataRows.map(n => 'G' + n).join(',')})` };
+      } else {
+        ydt.getCell(r, 7).value = 0;
+      }
+      ydt.getCell(r, 7).font = { bold: true, color: { argb: 'FF1F4D7A' } };
+      ydt.getCell(r, 7).numFmt = '0.00';
+      ydt.getCell(r, 7).border = { top: { style: 'double', color: { argb: 'FF1F4D7A' } } };
+
+      // Column widths
+      ydt.getColumn(1).width = 26; // Category
+      ydt.getColumn(2).width = 8;  // Month
+      ydt.getColumn(3).width = 12; // Date
+      ydt.getColumn(4).width = 16; // Client
+      ydt.getColumn(5).width = 30; // Task
+      ydt.getColumn(6).width = 12; // Mode
+      ydt.getColumn(7).width = 10; // Days
+
+      // Freeze header row and enable AutoFilter over the data range
+      ydt.views = [{ state: 'frozen', ySplit: 1 }];
+      const lastDataRow = allDataRows.length ? Math.max(...allDataRows) : 1;
+      ydt.autoFilter = { from: { row: 1, column: 1 }, to: { row: lastDataRow, column: 7 } };
+    }
+  }
+
+  // Helper for category subtotal rows in YTD Detail
+  function writeCategorySubtotal(ydt, r, categoryLabel, rowsForCategory) {
+    ydt.getCell(r, 6).value = `${categoryLabel} total:`;
+    ydt.getCell(r, 6).font = { bold: true };
+    ydt.getCell(r, 6).alignment = { horizontal: 'right' };
+    if (rowsForCategory && rowsForCategory.length) {
+      ydt.getCell(r, 7).value = { formula: `SUM(${rowsForCategory.map(n => 'G' + n).join(',')})` };
+    } else {
+      ydt.getCell(r, 7).value = 0;
+    }
+    ydt.getCell(r, 7).font = { bold: true };
+    ydt.getCell(r, 7).numFmt = '0.00';
+    ydt.getCell(r, 7).border = { top: { style: 'thin', color: { argb: 'FFB8C0C9' } } };
+    // Light fill across the row
+    for (let c = 1; c <= 7; c++) {
+      ydt.getCell(r, c).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEFF3F8' } };
+    }
+  }
+
+  // ---- Sheet: Dates ----
+  const ds = wb.addWorksheet('Dates');
+  ds.getCell('B2').value = 'Month'; ds.getCell('C2').value = 'Date'; ds.getCell('D2').value = 'Bank Holidays';
+  ds.getRow(2).font = { bold: true };
+  for (let i = 0; i < 12; i++) {
+    const cell = ds.getCell(3 + i, 2);
+    cell.value = new Date(Date.UTC(year, i, 1));
+    cell.numFmt = 'dd/mm/yyyy';
+  }
+  const holidayLabels = ["New Year's Day","Good Friday","Easter Monday","Early May Bank Holiday","Spring Bank Holiday","Summer Bank Holiday","Christmas Day","Boxing Day"];
+  const holidayDatesForXl = year === 2026 ? [
+    new Date(Date.UTC(2026,0,1)), new Date(Date.UTC(2026,3,3)), new Date(Date.UTC(2026,3,6)),
+    new Date(Date.UTC(2026,4,4)), new Date(Date.UTC(2026,4,25)), new Date(Date.UTC(2026,7,31)),
+    new Date(Date.UTC(2025,11,25)), new Date(Date.UTC(2026,11,28)),
+  ] : [];
+  for (let i = 0; i < 8; i++) {
+    if (holidayDatesForXl[i]) {
+      const c = ds.getCell(3 + i, 3); c.value = holidayDatesForXl[i]; c.numFmt = 'dd/mm/yyyy';
+    }
+    ds.getCell(3 + i, 4).value = holidayLabels[i];
+  }
+  ds.getColumn('B').width = 14; ds.getColumn('C').width = 14; ds.getColumn('D').width = 26;
+
+  // Save
+  const buffer = await wb.xlsx.writeBuffer();
+  const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const filename = `Utilisation_${(consultant || 'consultant').replace(/\s+/g, '_')}_${filenameSuffix}_${year}.xlsx`;
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// ════════════════════════════════════════════════════════════════════
+// APPROVAL CONFIGURATION — update these values for your organisation
+// ════════════════════════════════════════════════════════════════════
+const APPROVAL_CONFIG = {
+  // ── REQUIRED: paste your Apps Script Web App URL here after deploying ──
+  // Deploy → New deployment → Web App → Execute as: Me → Who has access: Anyone
+  backendUrl: 'https://script.google.com/macros/s/AKfycbyPqPJjLXh_VrcJbd4sdlPg-F04RcIFvPEUW4O8MSfB8iNAPgiopIQJ8FanCNk_NSkw/exec',
+
+  // ── REQUIRED: URL where Utilisation_Approval.html is hosted ──
+  approvalPageUrl: 'https://drive.google.com/uc?id=1yvaIAPfjlrNQ_D_cHSfACZh30Qv1JHXD',
+
+  // ── Manager list — update as team changes ──
+  // name  — must match exactly what managers enter as their Consultant Name
+  // email — used for approval request emails (sent by Apps Script)
+  managers: [
+    { name: 'Kinsella, Gerard', email: 'gerard_kinsella@reyrey.com' },
+  ],
+};
+// ════════════════════════════════════════════════════════════════════
+
+// Populate manager dropdown
+(function populateManagers() {
+  const sel = document.getElementById('manager');
+  APPROVAL_CONFIG.managers.forEach(m => {
+    const opt = document.createElement('option');
+    opt.value = m.email;
+    opt.textContent = m.name;
+    sel.appendChild(opt);
+  });
+})();
+
+// ── Department & manager-self-submit helpers ──────────────────────
+
+function getDepartment() {
+  return document.getElementById('department').value; // '' | 'SIN' | 'non-SIN'
+}
+
+function isNonSIN() {
+  return getDepartment() === 'non-SIN';
+}
+
+// Returns true if the current consultant name matches a name in the managers list
+function consultantIsManager() {
+  const name = (document.getElementById('consultant').value || '').trim().toLowerCase();
+  if (!name) return false;
+  return APPROVAL_CONFIG.managers.some(m => m.name.toLowerCase() === name);
+}
+
+// Keep manager field / non-SIN notice in sync when department or consultant changes
+function updateDepartmentUI() {
+  const nonSin = isNonSIN();
+  const isMgr = consultantIsManager();
+
+  // non-SIN notice
+  document.getElementById('non-sin-notice').style.display = nonSin ? 'block' : 'none';
+
+  // Balance warning — hide entirely for non-SIN
+  const bw = document.getElementById('balance-warning');
+  if (nonSin) { bw.className = 'warning-banner'; bw.textContent = ''; }
+
+  // Manager field — hide if they are a manager themselves
+  document.getElementById('manager-field').style.display = isMgr ? 'none' : '';
+
+  // Update approval panel description
+  document.getElementById('approval-panel-desc').style.display = isMgr ? 'none' : '';
+  document.getElementById('manager-submit-desc').style.display = isMgr ? 'block' : 'none';
+  document.getElementById('btn-submit-approval').textContent = isMgr ? 'Submit Directly' : 'Submit for Approval';
+
+  // Non-SIN: show toggle button and auto-collapse SIN rows
+  const toggleBtn = document.getElementById('sin-rows-toggle');
+  if (nonSin) {
+    toggleBtn.style.display = 'flex';
+    // Auto-collapse on first switch to non-SIN
+    if (!toggleBtn.dataset.initialised) {
+      toggleBtn.dataset.initialised = '1';
+      setSinRowsVisible(false);
+    }
+  } else {
+    toggleBtn.style.display = 'none';
+    setSinRowsVisible(true); // always show all rows for SIN
+  }
+
+  renderApprovalStatus();
+}
+
+// Show/hide the SIN-only category rows
+let _sinRowsVisible = true;
+function setSinRowsVisible(visible) {
+  _sinRowsVisible = visible;
+  document.querySelectorAll('.sin-only-row').forEach(row => {
+    row.style.display = visible ? '' : 'none';
+  });
+  const sep = document.getElementById('ppd-dev-sep-row');
+  if (sep) sep.style.display = visible ? 'none' : ''; // separator only shows when SIN rows hidden
+  const toggleBtn = document.getElementById('sin-rows-toggle');
+  const label = document.getElementById('sin-toggle-label');
+  if (visible) {
+    toggleBtn.classList.remove('collapsed');
+    if (label) label.textContent = 'Hide SIN categories';
+  } else {
+    toggleBtn.classList.add('collapsed');
+    if (label) label.textContent = 'Show all categories';
+  }
+}
+
+document.getElementById('sin-rows-toggle').addEventListener('click', () => {
+  setSinRowsVisible(!_sinRowsVisible);
+});
+
+document.getElementById('department').addEventListener('change', updateDepartmentUI);
+document.getElementById('consultant').addEventListener('input', updateDepartmentUI);
+
+// ── Non-SIN validation overrides ─────────────────────────────────
+
+// Patch computeTabStatus so non-SIN months don't show 'partial' / 'over'
+// They show 'complete' as long as they have any PPD/DEV entry and no errors.
+const _origComputeTabStatus = computeTabStatus;
+window.computeTabStatus = function(monthIdx) {
+  if (!isNonSIN()) return _origComputeTabStatus(monthIdx);
+
+  const state = (monthIdx === activeMonthIdx) ? readCurrentMonthRaw() : monthStates[monthIdx];
+  if (!state) return 'empty';
+
+  // Has anything been entered at all?
+  let hasAny = false;
+  for (const k in state.days) if (parseEntry(state.days[k])) { hasAny = true; break; }
+  if (!hasAny) {
+    for (const k in state.lineItems) {
+      if ((state.lineItems[k] || []).some(it => parseEntry(it.days) || it.client || it.task || it.date)) {
+        hasAny = true; break;
+      }
+    }
+  }
+  if (!hasAny) return 'empty';
+
+  // For non-SIN: only check required notes on PPD/DEV categories
+  const ppdCats = CATEGORIES.filter(c => c.ppdDev && c.notesRequired);
+  for (const c of ppdCats) {
+    if (c.lineItems) {
+      const items = state.lineItems[c.key] || [];
+      for (const it of items) {
+        if (parseEntry(it.days) > 0 && (!it.date || !it.task || !it.mode)) return 'error';
+      }
+    } else {
+      const d = parseEntry(state.days[c.key] || 0);
+      if (d > 0 && !(state.notes[c.key] || '').trim()) return 'error';
+    }
+  }
+  return 'complete';
+};
+
+// Patch validateDayTotal so non-SIN always passes balance check
+const _origValidateDayTotal = validateDayTotal;
+window.validateDayTotal = function() {
+  if (isNonSIN()) return { ok: true, working: 0, totalLogged: 0, diff: 0 };
+  return _origValidateDayTotal();
+};
+
+// Patch validateRequiredNotes so non-SIN only mandates PPD/DEV categories
+const _origValidateRequiredNotes = validateRequiredNotes;
+window.validateRequiredNotes = function() {
+  if (!isNonSIN()) return _origValidateRequiredNotes();
+  // Only check ppdDev categories for non-SIN
+  const missing = [];
+  CATEGORIES.filter(c => c.ppdDev && c.notesRequired).forEach(c => {
+    const days = parseEntry(document.querySelector(`[data-type="days"][data-key="${c.key}"]`)?.value || 0);
+    if (c.lineItems) {
+      const items = getLineItems(c.key);
+      items.forEach((it, i) => {
+        if (parseEntry(it.days) > 0 && (!it.date || !it.task || !it.mode)) {
+          missing.push(`${c.label} — line ${i + 1} is missing required fields`);
+        }
+      });
+    } else {
+      if (days > 0) {
+        const note = document.querySelector(`[data-type="notes"][data-key="${c.key}"]`)?.value.trim() || '';
+        if (!note) missing.push(c.label);
+      }
+    }
+  });
+  return missing;
+};
+
+
+const APPROVAL_PREFIX = 'util_approval::';
+
+function approvalKeyFor(consultant, year, monthIdx) {
+  const c = (consultant || 'unnamed').toLowerCase().replace(/\s+/g, '_');
+  return `${APPROVAL_PREFIX}${c}::${year}::${monthIdx}`;
+}
+
+function saveApprovalState(consultant, year, monthIdx, state) {
+  try {
+    localStorage.setItem(approvalKeyFor(consultant, year, monthIdx), JSON.stringify(state));
+  } catch(e) {}
+}
+
+function loadApprovalState(consultant, year, monthIdx) {
+  try {
+    const raw = localStorage.getItem(approvalKeyFor(consultant, year, monthIdx));
+    return raw ? JSON.parse(raw) : null;
+  } catch(e) { return null; }
+}
+
+function renderApprovalStatus() {
+  const consultant = document.getElementById('consultant').value.trim();
+  const year = parseInt(document.getElementById('year').value, 10);
+  const badge = document.getElementById('approval-status-badge');
+  const rejDisplay = document.getElementById('rejection-display');
+  const btn = document.getElementById('btn-submit-approval');
+  const conf = document.getElementById('submit-confirmation');
+
+  badge.innerHTML = '';
+  rejDisplay.innerHTML = '';
+  conf.style.display = 'none';
+
+  if (!consultant) return;
+
+  const state = loadApprovalState(consultant, year, activeMonthIdx);
+  if (!state) {
+    btn.textContent = 'Submit for Approval';
+    btn.disabled = false;
+    return;
+  }
+
+  const statusLabels = { pending: 'Awaiting Approval', approved: 'Approved', rejected: 'Rejected' };
+  const cls = state.status;
+  badge.innerHTML = `<span class="approval-status ${cls}"><span class="dot"></span>${statusLabels[cls] || cls}</span>`;
+
+  if (state.status === 'pending') {
+    btn.textContent = 'Resubmit';
+    btn.disabled = false;
+    conf.style.display = 'block';
+    conf.textContent = `✓ Submitted ${state.submittedAt ? new Date(state.submittedAt).toLocaleString('en-GB') : ''}. Awaiting review by ${state.managerName}.`;
+  } else if (state.status === 'approved') {
+    btn.textContent = 'Resubmit';
+    btn.disabled = false;
+    conf.style.display = 'block';
+    conf.textContent = `✓ Approved by ${state.approvedBy || state.managerName} on ${state.approvedAt ? new Date(state.approvedAt).toLocaleString('en-GB') : 'N/A'}.`;
+  } else if (state.status === 'rejected') {
+    btn.textContent = 'Resubmit for Approval';
+    btn.disabled = false;
+    if (state.rejectionNote) {
+      rejDisplay.innerHTML = `<div class="rejection-note"><strong>Rejection note:</strong> ${escapeHtml(state.rejectionNote)}</div>`;
+    }
+  }
+}
+
+// Called by tab switch to refresh badge for newly active month
+const _origActivateTab = activateTab;
+// We patch in after activateTab is defined — see bottom of script
+
+document.getElementById('btn-submit-approval').addEventListener('click', async () => {
+  if (!runAllValidations('submitting for approval')) return;
+
+  const consultant = document.getElementById('consultant').value.trim();
+  const year = parseInt(document.getElementById('year').value, 10);
+  const department = getDepartment();
+  const isMgr = consultantIsManager();
+
+  if (!department) {
+    alert('Please select your department before submitting.');
+    document.getElementById('department').focus();
+    return;
+  }
+
+  // For managers submitting directly — no approval needed
+  if (isMgr) {
+    const btn = document.getElementById('btn-submit-approval');
+    btn.disabled = true;
+    btn.textContent = 'Submitting…';
+
+    const state = gatherState();
+    const token = btoa(`${consultant}::${year}::${activeMonthIdx}::${Date.now()}`).replace(/[^a-zA-Z0-9]/g, '').substring(0, 32);
+    const payload = {
+      token,
+      consultant,
+      managerName: consultant, // self
+      managerEmail: APPROVAL_CONFIG.managers.find(m => m.name.toLowerCase() === consultant.toLowerCase())?.email || '',
+      department,
+      year,
+      month: activeMonthIdx + 1,
+      monthLabel: MONTHS[activeMonthIdx],
+      submittedAt: new Date().toISOString(),
+      workingDays: parseFloat(document.getElementById('stat-working').textContent) || 0,
+      potential2:  parseFloat(document.getElementById('stat-potential').textContent) || 0,
+      workedDays:  parseFloat(document.getElementById('stat-worked').textContent) || 0,
+      utilisationPct: document.getElementById('stat-util').textContent,
+      categories: state.days,
+      notes: state.notes,
+      lineItems: state.lineItems,
+      directSubmit: true,
+    };
+
+    const approvedState = {
+      status: 'approved',
+      token,
+      managerEmail: payload.managerEmail,
+      managerName: consultant,
+      submittedAt: payload.submittedAt,
+      approvedBy: consultant,
+      approvedAt: payload.submittedAt,
+    };
+
+    if (APPROVAL_CONFIG.backendUrl === 'PASTE_APPS_SCRIPT_WEB_APP_URL_HERE') {
+      saveApprovalState(consultant, year, activeMonthIdx, approvedState);
+      renderApprovalStatus();
+      alert('ℹ️ Apps Script URL not yet configured — submission recorded locally as Approved (direct submit).\n\nPayload:\n' + JSON.stringify(payload, null, 2).substring(0, 500));
+      return;
+    }
+
+    try {
+      const resp = await fetch(APPROVAL_CONFIG.backendUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...payload, action: 'submit' }),
+      });
+      if (!resp.ok) throw new Error(`Server responded ${resp.status}`);
+      saveApprovalState(consultant, year, activeMonthIdx, approvedState);
+      renderApprovalStatus();
+    } catch(err) {
+      btn.disabled = false;
+      btn.textContent = 'Submit Directly';
+      const isCors2 = err.message === 'Failed to fetch';
+      alert(`Submission failed: ${err.message}` + (isCors2 ? '\n\nThis is a CORS error — the form must be hosted on https:// (e.g. Google Drive), not opened as a local file://' : ''));
+    }
+    return;
+  }
+
+  // Standard approval path (non-manager consultants)
+  const managerSel = document.getElementById('manager');
+  const managerEmail = managerSel.value;
+  const managerName = managerSel.options[managerSel.selectedIndex]?.text || '';
+
+  if (!managerEmail) {
+    alert('Please select your manager before submitting.');
+    return;
+  }
+
+  const btn = document.getElementById('btn-submit-approval');
+  btn.disabled = true;
+  btn.textContent = 'Submitting…';
+
+  // Build full payload
+  const state = gatherState();
+  const token = btoa(`${consultant}::${year}::${activeMonthIdx}::${Date.now()}`).replace(/[^a-zA-Z0-9]/g, '').substring(0, 32);
+  const reviewUrl = `${APPROVAL_CONFIG.approvalPageUrl}?token=${token}`;
+
+  const payload = {
+    token,
+    reviewUrl,
+    consultant,
+    managerName,
+    managerEmail,
+    department,
+    year,
+    month: activeMonthIdx + 1,
+    monthLabel: MONTHS[activeMonthIdx],
+    submittedAt: new Date().toISOString(),
+    workingDays: parseFloat(document.getElementById('stat-working').textContent) || 0,
+    potential2:  parseFloat(document.getElementById('stat-potential').textContent) || 0,
+    workedDays:  parseFloat(document.getElementById('stat-worked').textContent) || 0,
+    utilisationPct: document.getElementById('stat-util').textContent,
+    categories: state.days,
+    notes: state.notes,
+    lineItems: state.lineItems,
+    // Full formatted summary for the review page
+    summaryHtml: buildSummary(),
+  };
+
+  const pendingState = {
+    status: 'pending',
+    token,
+    managerEmail,
+    managerName,
+    submittedAt: payload.submittedAt,
+  };
+
+  // If the submit URL hasn't been configured yet, show a helpful message
+  if (APPROVAL_CONFIG.backendUrl === 'PASTE_APPS_SCRIPT_WEB_APP_URL_HERE') {
+    // Dev/test mode: save locally and show what would be sent
+    saveApprovalState(consultant, year, activeMonthIdx, pendingState);
+    renderApprovalStatus();
+    alert(
+      'ℹ️ Apps Script URL not yet configured.\n\n' +
+      'The submission has been saved locally as "Pending".\n\n' +
+      'To complete setup:\n' +
+      '1. Deploy Code.gs as a Web App in Apps Script\n' +
+      '2. Paste the Web App URL into APPROVAL_CONFIG.backendUrl\n' +
+      '3. Host Utilisation_Approval.html and update APPROVAL_CONFIG.approvalPageUrl\n\n' +
+      'Payload that would be sent:\n' + JSON.stringify(payload, null, 2).substring(0, 500) + '…'
+    );
+    return;
+  }
+
+  try {
+    const resp = await fetch(APPROVAL_CONFIG.backendUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...payload, action: 'submit' }),
+    });
+
+    if (!resp.ok) throw new Error(`Server responded ${resp.status}`);
+
+    saveApprovalState(consultant, year, activeMonthIdx, pendingState);
+    renderApprovalStatus();
+  } catch (err) {
+    btn.disabled = false;
+    btn.textContent = 'Submit for Approval';
+    const isCors = err.message === 'Failed to fetch';
+      alert(`Submission failed: ${err.message}` + (isCors ? '\n\nThis is a CORS error — the form must be hosted on https:// (e.g. Google Drive), not opened as a local file://' : '\n\nCheck the Apps Script Web App URL is correct and deployed with \'Anyone\' access.'));
+  }
+});
+
+// Refresh approval status whenever tab changes or consultant/year changes
+document.getElementById('consultant').addEventListener('input', renderApprovalStatus);
+document.getElementById('year').addEventListener('change', renderApprovalStatus);
+
+// Patch activateTab to also refresh approval status
+(function patchActivateTab() {
+  const orig = activateTab;
+  window.activateTab = function(newIdx) {
+    orig(newIdx);
+    renderApprovalStatus();
+  };
+  // Re-wire tab click handler to use patched version
+})();
+
+// Initial render
+renderApprovalStatus();
+
+
+const xlsxMenu = document.getElementById('xlsx-menu');
+xlsxBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  xlsxMenu.classList.toggle('show');
+});
+document.addEventListener('click', () => xlsxMenu.classList.remove('show'));
+xlsxMenu.addEventListener('click', (e) => e.stopPropagation());
+
+// Current-month download (validates first)
+document.getElementById('btn-xlsx-current').addEventListener('click', async () => {
+  xlsxMenu.classList.remove('show');
+  if (!runAllValidations('downloading')) return;
+  await generateXlsx({
+    monthsToInclude: [activeMonthIdx],
+    filenameSuffix: MONTHS[activeMonthIdx],
+  });
+  // Offer to clear the draft for this month
+  setTimeout(() => {
+    const draft = readForm();
+    if (localStorage.getItem(draft.key)) {
+      if (confirm('Download complete. Clear the saved draft for this month?')) {
+        localStorage.removeItem(draft.key);
+        document.getElementById('save-indicator').textContent = 'Draft cleared';
+        updateAllTabStatuses();
+      }
+    }
+  }, 400);
+});
+
+// All-months download — validates every non-empty month
+document.getElementById('btn-xlsx-all').addEventListener('click', async () => {
+  xlsxMenu.classList.remove('show');
+  // Serialize the active month before checking statuses
+  serializeFormToState();
+  updateAllTabStatuses();
+
+  const monthsWithContent = [];
+  const problems = [];
+  for (let i = 0; i < 12; i++) {
+    const status = computeTabStatus(i);
+    if (status === 'empty') continue;
+    monthsWithContent.push(i);
+    if (status === 'over' || status === 'error' || status === 'partial') {
+      problems.push(`${MONTHS[i]}: ${status === 'over' ? 'over-allocated' : status === 'error' ? 'missing required details' : 'incomplete (days don\'t total)'}`);
+    }
+  }
+  if (monthsWithContent.length === 0) {
+    alert('Nothing to download — no months have any entries yet.');
+    return;
+  }
+  if (problems.length) {
+    const proceed = confirm(
+      `Some months have issues:\n\n• ${problems.join('\n• ')}\n\nDownload anyway? The xlsx will include partial data for those months.`
+    );
+    if (!proceed) return;
+  }
+  await generateXlsx({
+    monthsToInclude: monthsWithContent,
+    filenameSuffix: 'YTD',
+  });
+});
+</script>
+</div><!-- /page-body -->
+</body>
+</html>
